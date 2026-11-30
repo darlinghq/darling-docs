@@ -110,7 +110,7 @@ mesa-libGL-devel.{x86_64,i686} mesa-libEGL-devel.{x86_64,i686} mesa-libGLU-devel
 libtiff-devel.{x86_64,i686} libxml2-devel libbsd-devel git git-lfs libXcursor-devel \
 libXrandr-devel giflib-devel pulseaudio-libs-devel libxkbfile-devel \
 openssl-devel llvm llvm-devel libcap-devel libavcodec-free-devel libavformat-free-devel \
-vulkan-loader-devel.{x86_64,i686} gawk xz
+vulkan-loader-devel.{x86_64,i686} gawk xz libXi-devel
 ```
 
 **Rocky Linux 9**
