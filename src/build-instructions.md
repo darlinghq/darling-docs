@@ -54,7 +54,7 @@ libswresample-dev libdbus-1-dev libxkbfile-dev libssl-dev llvm-dev libvulkan-dev
 libcurl4-openssl-dev libedit-dev
 ```
 
-**Ubuntu 22.04/24.04:**
+**Ubuntu 24.04:**
 
 ```bash
 sudo apt install cmake automake clang-15 bison flex libfuse-dev libudev-dev pkg-config libc6-dev-i386 \
@@ -64,7 +64,6 @@ libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libavutil-dev libpulse-dev \
 libavformat-dev libavcodec-dev libswresample-dev libdbus-1-dev libxkbfile-dev \
 libssl-dev libstdc++-12-dev libvulkan-dev llvm-dev
 ```
-
 **Ubuntu 26.04:**
 
 ```bash
@@ -101,7 +100,7 @@ llvm llvm-devel libcap-devel libbsd-devel libfuse-devel ffmpeg-devel vulkan-load
 
 Please note that the 32-bit libraries are no longer available in RHEL 10, and as such you must disable the 32-bit libraries on that platform. See [Disabling 32-bit Libraries](#disabling-32-bit-libraries) for more details.
 
-**Fedora 44, RHEL 9, CentOS Stream 9, and AlmaLinux 9**
+**Fedora 45, RHEL 9, CentOS Stream 9, and AlmaLinux 9**
 
 ```bash
 sudo dnf install make cmake clang bison dbus-devel flex glibc-devel.i686 fuse-devel \
@@ -111,7 +110,7 @@ mesa-libGL-devel.{x86_64,i686} mesa-libEGL-devel.{x86_64,i686} mesa-libGLU-devel
 libtiff-devel.{x86_64,i686} libxml2-devel libbsd-devel git git-lfs libXcursor-devel \
 libXrandr-devel giflib-devel pulseaudio-libs-devel libxkbfile-devel \
 openssl-devel llvm llvm-devel libcap-devel libavcodec-free-devel libavformat-free-devel \
-vulkan-loader-devel.{x86_64,i686}
+vulkan-loader-devel.{x86_64,i686} gawk xz
 ```
 
 **Rocky Linux 9**
