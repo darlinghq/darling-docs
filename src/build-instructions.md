@@ -95,7 +95,8 @@ sudo dnf install make cmake clang bison dbus-devel flex glibc-devel fuse-devel s
 elfutils-libelf-devel cairo-devel freetype-devel libjpeg-turbo-devel fontconfig-devel libglvnd-devel \
 mesa-libGL-devel mesa-libEGL-devel mesa-libGLU-devel libtiff-devel libxml2-devel git git-lfs \
 libXcursor-devel libXrandr-devel giflib-devel pulseaudio-libs-devel libxkbfile-devel openssl-devel \
-llvm llvm-devel libcap-devel libbsd-devel libfuse-devel ffmpeg-devel vulkan-loader-devel
+llvm llvm-devel libcap-devel libbsd-devel libfuse-devel ffmpeg-devel vulkan-loader-devel \
+libxkbcommon-devel wayland-devel wayland-protocols-devel
 ```
 
 Please note that the 32-bit libraries are no longer available in RHEL 10, and as such you must disable the 32-bit libraries on that platform. See [Disabling 32-bit Libraries](#disabling-32-bit-libraries) for more details.
@@ -110,7 +111,8 @@ mesa-libGL-devel.{x86_64,i686} mesa-libEGL-devel.{x86_64,i686} mesa-libGLU-devel
 libtiff-devel.{x86_64,i686} libxml2-devel libbsd-devel git git-lfs libXcursor-devel \
 libXrandr-devel giflib-devel pulseaudio-libs-devel libxkbfile-devel \
 openssl-devel llvm llvm-devel libcap-devel libavcodec-free-devel libavformat-free-devel \
-vulkan-loader-devel.{x86_64,i686} gawk xz libXi-devel libxkbcommon-devel wayland-protocols-devel
+vulkan-loader-devel.{x86_64,i686} gawk xz libXi-devel libxkbcommon-devel wayland-devel \
+wayland-protocols-devel
 ```
 
 **Rocky Linux 9**
@@ -138,7 +140,7 @@ mesa-libGL-devel.{x86_64,i686} mesa-libEGL-devel.{x86_64,i686} mesa-libGLU-devel
 libtiff-devel.{x86_64,i686} libxml2-devel libbsd-devel git git-lfs libXcursor-devel \
 libXrandr-devel giflib-devel pulseaudio-libs-devel libxkbfile-devel \
 openssl-devel llvm llvm-devel libcap-devel libavcodec-free-devel libavformat-free-devel \
-vulkan-loader-devel.{x86_64,i686}
+vulkan-loader-devel.{x86_64,i686} libxkbcommon-devel wayland-devel wayland-protocols-devel
 ```
 
 
