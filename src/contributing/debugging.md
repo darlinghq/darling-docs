@@ -44,6 +44,48 @@ Connected: no
 
 Please note that environment variables may be missing by default, if used like this.
 
+## Watchpoints
+
+Hardware watchpoints and breakpoints (`watchpoint set`, or anything else that
+programs the x86 debug registers through `thread_set_state()`) are backed by
+Linux perf hardware breakpoint events, which `darlingserver` opens on the
+debugged thread. The host must allow that for unprivileged users:
+
+```bash
+sysctl kernel.perf_event_paranoid
+# watchpoints need 2 or lower; to allow them until the next reboot:
+sudo sysctl kernel.perf_event_paranoid=2
+```
+
+Some distributions (Debian, for example) default to 3. A seccomp or LSM policy
+that denies `perf_event_open()` to `darlingserver` has the same effect.
+
+When the host refuses, `thread_set_state()` returns `KERN_NOT_SUPPORTED` (46),
+so LLDB reports that it could not create the watchpoint, and `darlingserver`
+writes one line saying why to its [log file](#darlingserver-log-file), for
+example:
+
+```
+cannot arm hardware breakpoints (watchpoints): perf_event_open() failed: Permission denied; kernel.perf_event_paranoid is 3, and hardware breakpoints need 2 or lower
+```
+
+At most four watchpoints can be active per thread, as on macOS.
+
+## 32-bit (i386) programs
+
+LLDB works with i386 programs as it does with 64-bit ones, including stepping
+into and out of callbacks that a host library calls. Calls from i386 code into
+Darling's loader go through a small page of trampoline code outside any image
+(LLDB shows its addresses without a symbol); single-stepping goes through it
+and stops again in i386 code.
+
+A software breakpoint that you place by hand in the part of that page every
+call into the loader runs cannot be hit: Darling's own handling of the
+breakpoint's exception runs through the same code, and the process is killed
+with `SIGTRAP`. The same applies to a breakpoint in the code `libsystem_kernel`
+runs to talk to `darlingserver`. The breakpoint LLDB places in that page for
+`thread step-out` (where a callback returns) works.
+
 ## Debug with core dump
 
 If you are unable to start your application through lldb, you can generate a core dump and load it through lldb. You will need to enable some options on the Linux side before you are able to generate a core dump. You will to tell Linux that you want to generate a core dump, and that there is no size limit for the core dump.
