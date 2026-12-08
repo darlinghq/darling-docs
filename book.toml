@@ -1,6 +1,5 @@
 [book]
 authors = ["Lubos Dolezel", "Sergey Bugaev"]
 language = "en"
-multilingual = false
 src = "src"
 title = "Darling Docs"
