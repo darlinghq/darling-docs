@@ -30,9 +30,9 @@ The PowerPC backend has three ways of running code, chosen with the environment 
 
 | Value | What it is |
 |---|---|
-| `interpreter` | the plain interpreter. This is the default. |
+| `interpreter` | the plain interpreter |
 | `cached` | the cached interpreter: instructions are decoded into blocks once and the blocks are run |
-| `jit` | the JIT compiler: blocks are translated to host code. There is a JIT for x86_64 hosts (`Jit64`) and one for arm64 (`JitArm64`). |
+| `jit` | the JIT compiler: blocks are translated to host code. There is a JIT for x86_64 hosts (`Jit64`) and one for arm64 (`JitArm64`). This is the default. |
 
 Any other value makes the program stop with `DARLING_PPC_CORE="..." is not a core: use interpreter, cached or jit`.
 
@@ -44,13 +44,12 @@ DARLING_PPC_CORE=cached darling shell ./ppc-program
 
 ### State at the time of writing
 
-- The default core is the plain interpreter in the dolphin-ppc revision that Darling's master points to (`0c71e06`) and in the newest dolphin-ppc master (`0df0b9c`, 27 commits ahead of that pointer). A change that makes `jit` the default on x86_64 and arm64 hosts, [dolphin-ppc #60](https://github.com/darlinghq/darling-dolphin-ppc/pull/60), is still an open draft, because the JIT is not complete.
-- The JIT does not compile the whole instruction set. An instruction it has no translation for is run by the interpreter from inside the JIT, so `jit` works but gains little for code that uses those instructions.
-  - In the revision master points to, `Jit64` (x86_64 hosts, the ones that run PowerPC programs) compiles only `sc` and `icbi`.
-  - In dolphin-ppc master, `Jit64` also compiles branches (`b`, `bc`, `bclr`, `bcctr`, with block linking), the integer arithmetic, logical, shift, compare and condition-register instructions, `lwz`, `lwzu`, `stw` and `dcbz`. Everything else, including floating point, byte and halfword loads and stores, `mfspr` and `mtspr`, still falls back to the interpreter.
-  - `JitArm64` (arm64) compiles in addition the byte and halfword loads and stores, `lmw`, `stmw`, `mfspr`, `mtspr`, `mftb`, `tw`, `twi`, `sync` and cache hints; it has no floating-point translation either.
+- In dolphin-ppc master the default core on x86_64 and arm64 hosts is `jit` ([dolphin-ppc #60](https://github.com/darlinghq/darling-dolphin-ppc/pull/60)); a Darling whose `dolphin-ppc` submodule is older than that uses the interpreter by default. If the JIT cannot start (for example when no executable memory can be mapped), the backend falls back to the interpreter and says so on standard error.
+- The JIT does not compile the whole instruction set. An instruction it has no translation for is run by the interpreter from inside the JIT.
+  - `Jit64` (x86_64 hosts) compiles branches (`b`, `bc`, `bclr`, `bcctr`, with block linking), the integer arithmetic, logical, shift, compare and condition-register instructions, the integer, byte, halfword and multiple-word loads and stores, `mfspr`, `mtspr`, `mftb`, the trap instructions, and the floating-point loads, stores, moves and logical operations. Floating-point arithmetic runs in the interpreter, so that results and the FPSCR are always exact.
+  - `JitArm64` (arm64) covers a similar set.
 
-Because the default is `interpreter` and the JIT is partial, set `DARLING_PPC_CORE=jit` only to test it.
+Set `DARLING_PPC_CORE=interpreter` to compare against the interpreter when a program misbehaves; a difference between the two is a bug worth reporting.
 
 ## Running PowerPC programs
 
@@ -92,7 +91,7 @@ Launch Services passes the order to launchd as the job's `BinaryOrderPreference`
 
 - **Signals.** The program's signal handlers run as on Mac OS X: for `kill`, `raise`, `pthread_kill`, timers (`alarm`, `setitimer`) and `SIGCHLD`, and for the faults of the program itself (`SIGSEGV` or `SIGBUS` for an access of memory that is not there or does not allow it, `SIGILL`, `SIGTRAP` for a trap instruction). The handler gets the `siginfo` and the `ucontext` with the PowerPC registers, can change them (move `srr0` past the faulting instruction, or leave with `siglongjmp`), and runs with the signal masks, `SA_NODEFER`, `SA_RESETHAND`, `SA_RESTART` and the alternate stack (`sigaltstack`, `SA_ONSTACK`) the program asked for, on all three cores. A signal for the program is taken between two instructions of the interpreter or at the next block boundary of the other cores, so it can take effect up to about a thousand instructions late; while the thread is in a call into a host library it waits for the call to return. A fault with no handler, or with its signal blocked, ends the process with the signal. Floating-point exceptions never trap (the program cannot enable them: the PowerPC MSR bits that do are not available to it), so `SIGFPE` only comes from `kill` and `raise`.
 - **Misaligned accesses.** Misaligned floating-point loads and stores and `lmw`/`stmw` are carried out for the program. Other misaligned accesses that Mac OS X would not carry out end the process with `SIGBUS` (`the PowerPC program stopped on a misaligned access`).
-- **Speed.** Everything runs interpreted by default. See above for the JIT.
+- **Speed.** Floating-point arithmetic and AltiVec are not compiled by the JIT; see above.
 
 ## PEF (CFM) applications
 

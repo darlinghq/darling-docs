@@ -30,7 +30,7 @@ Set them in the environment `darling` is started with. Programs started by `laun
 |---|---|---|---|
 | `DARLING_EMU_BACKEND` | path of a library | unset: search the install locations | The FEX backend library to use (aarch64 hosts). When set, nothing else is tried. See [x86_64 and i386 on aarch64 hosts](x86-on-arm.md#how-the-backend-is-found). |
 | `DARLING_EMU_BACKEND_PPC` | path of a library | unset: search next to `mldr`, then `<prefix>/libexec/darling/lib/libdarling-ppc.so`, then the system search path | The PowerPC backend library to use. A path that cannot be used stops the program. |
-| `DARLING_PPC_CORE` | `interpreter`, `cached`, `jit` | `interpreter` | The core of the PowerPC backend. Any other value stops the program. See [PowerPC](powerpc.md#the-cores-of-the-backend). |
+| `DARLING_PPC_CORE` | `interpreter`, `cached`, `jit` | `jit` (`interpreter` with an older dolphin-ppc) | The core of the PowerPC backend. Any other value stops the program. See [PowerPC](powerpc.md#the-cores-of-the-backend). |
 | `DARLING_EMULATOR_<ARCH>` | absolute path, then arguments | unset | The external emulator for a guest architecture (`X86_64`, `I386`, `ARM64`, `ARM`, `PPC`, `PPC64`). See [the external emulator page](../external-emulators.md#configuration). |
 | `DARLING_EMULATOR_<ARCH>_LOADER` | absolute path | for `I386`: `mldr32` next to `mldr`; for the host's own architecture `mldr` itself; else none | The Darling loader that runs under that emulator. |
 | `DARLING_EMULATOR_<ARCH>_REPLACE_NATIVE` | `1` | unset | Use the external emulator even for an architecture the host runs itself. |
