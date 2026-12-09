@@ -1,5 +1,7 @@
 # Running other architectures with an external emulator (experimental)
 
+For an overview of all the ways Darling runs other CPU architectures, see [CPU emulation](cpu-emulation/README.md).
+
 A Mach-O program contains code for one or more CPU architectures. Darling runs a program's code in one of three ways:
 
 1. **On the host CPU.** An x86_64 host runs x86_64 and i386 code, an aarch64 host runs arm64 code.
@@ -8,7 +10,7 @@ A Mach-O program contains code for one or more CPU architectures. Darling runs a
 3. **With an external emulator.** `mldr` replaces itself with an emulator process of your choice, which runs
    Darling's loader built for the program's architecture. This page describes this route.
 
-The external route is generic: it is configured per guest architecture and works the same way for, say, i386 programs on an aarch64 host, arm64 programs on an x86_64 host or PowerPC programs, provided that an emulator and a Darling loader exist for that architecture. Darling does not ship an emulator.
+The external route is generic: it is configured per guest architecture and works the same way for, say, i386 programs on an aarch64 host, or arm64 programs on an x86_64 host, provided that an emulator and a Darling loader exist for that architecture. Darling does not ship an emulator.
 
 ## When it is used
 
@@ -130,4 +132,4 @@ The arm64 loader expects Darling's arm64 libraries in the prefix, so this needs 
 
 ### PowerPC programs
 
-Darling can build a PowerPC slice of its libraries, but there is no PowerPC loader yet, so `DARLING_EMULATOR_PPC` has nothing to run.
+Darling runs 32-bit PowerPC programs itself, on x86_64 hosts, with an in-process backend that is part of its own build; see [PowerPC](cpu-emulation/powerpc.md). The external route is not needed for them. It would need a Darling loader built for PowerPC Linux, and Darling's build does not make one, so `DARLING_EMULATOR_PPC` has nothing to run.
