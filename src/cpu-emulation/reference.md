@@ -34,6 +34,8 @@ Set them in the environment `darling` is started with. Programs started by `laun
 | `DARLING_EMULATOR_<ARCH>` | absolute path, then arguments | unset | The external emulator for a guest architecture (`X86_64`, `I386`, `ARM64`, `ARM`, `PPC`, `PPC64`). See [the external emulator page](../external-emulators.md#configuration). |
 | `DARLING_EMULATOR_<ARCH>_LOADER` | absolute path | for `I386`: `mldr32` next to `mldr`; for the host's own architecture `mldr` itself; else none | The Darling loader that runs under that emulator. |
 | `DARLING_EMULATOR_<ARCH>_REPLACE_NATIVE` | `1` | unset | Use the external emulator even for an architecture the host runs itself. |
+| `DARLING_PPC_TRACE` | a list of `calls`, `syscalls`, `traps`, `pcdump`, `pcdump=<seconds>`, separated by commas or spaces | unset: nothing is traced, at the cost of a test of one flag | Traces the calls of PowerPC code and dumps where its threads are. See [Following a PowerPC program](troubleshooting.md#following-a-powerpc-program-and-finding-where-it-is-stuck). A word that is none of these is reported once and ignored. |
+| `DARLING_PPC_TRACE_OUT` | file | unset: standard error | Where the lines of `DARLING_PPC_TRACE` are appended, one write for each, by `mldr` and by the classic launcher alike. A file outside the guest's file system is named `/Volumes/SystemRoot/<path>`, which both sides open as that file. |
 | `DARLING_M68K_MODEL` | `68000`, `68010`, `68020`, `68030`, `68040` | `68030` | The CPU model of a classic 68k launch. See [Classic Mac OS 68k code](m68k.md). |
 | `DARLING_M68K_TRACE` | `traps` | unset | Counts the traps and low-memory reads of 68k code and prints a report. |
 | `DARLING_M68K_TRACE_OUT` | file | unset: standard error | Where the 68k trace report is appended. |
