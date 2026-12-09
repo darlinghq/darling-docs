@@ -1,0 +1,53 @@
+# CPU emulation
+
+A Mach-O program contains machine code for one or more CPU architectures. Darling can run code of an architecture that the host CPU does not execute. This section says what is supported, how to build it and how to use it.
+
+The facts here come from Darling's source at its master branch of 2026-12-09. Emulation is still being worked on, so check the pages against your build if something behaves differently.
+
+- [x86_64 and i386 on aarch64 hosts, i386 on x86_64 hosts](x86-on-arm.md)
+- [PowerPC (32-bit)](powerpc.md)
+- [Classic Mac OS 68k code](m68k.md)
+- [Environment variables and build options](reference.md)
+- [Troubleshooting](troubleshooting.md)
+
+For running other architectures with an emulator you install yourself, see [Other architectures with an external emulator](../external-emulators.md).
+
+## How Darling runs a program's CPU code
+
+`mldr`, Darling's loader, looks at the architecture of the Mach-O slice it is about to run and picks one of three routes.
+
+1. **Natively.** The host CPU runs the code. An x86_64 host runs x86_64 code, and also i386 code (see below), an aarch64 host runs arm64 code.
+2. **In-process emulator backend.** `mldr` itself runs the code of another architecture, inside the same process, by calling into an emulator. Darling then handles the program's system calls in the usual way. Which architectures a build runs this way is fixed when Darling is built, with the CMake option `DARLING_EMU_GUESTS`. There are three such backends:
+   - **FEX**, a library `mldr` loads at run time, runs x86_64 and i386 programs on aarch64 hosts.
+   - **Compatibility mode** runs i386 programs on x86_64 hosts. This is not an emulator: the CPU runs the code itself, in the 32-bit mode of the 64-bit processor, inside the `mldr` process.
+   - **The PowerPC backend** (dolphin-ppc, a library `mldr` loads at run time) runs 32-bit PowerPC programs on x86_64 hosts.
+3. **External emulator.** `mldr` replaces itself with an emulator process you configure, which runs a Darling loader built for the program's architecture. This is described in [Other architectures with an external emulator](../external-emulators.md).
+
+If a build runs an architecture in process, the external emulator is not used for it. The exact rules, including `DARLING_EMULATOR_<ARCH>_REPLACE_NATIVE` for an architecture the host runs itself, are on the external emulator page.
+
+### Which route is used
+
+| Host | Program | Route |
+|---|---|---|
+| x86_64 | x86_64 | native |
+| x86_64 | i386 | compatibility mode, in process (the default `DARLING_EMU_GUESTS` is `i386`). It needs a kernel that runs 32-bit programs. |
+| x86_64 | ppc (32-bit) | PowerPC backend, in process, when built with `DARLING_EMU_GUESTS` containing `ppc` |
+| x86_64 | arm64 and others | external emulator only |
+| aarch64 | arm64 | native |
+| aarch64 | x86_64, i386 | FEX backend, in process, when built with `-DWITH_FEXCORE=ON` (the default `DARLING_EMU_GUESTS` is `x86_64 i386`) |
+| aarch64 | ppc | no in-process backend: the PowerPC backend is built and enabled for x86_64 hosts only |
+| other | anything | not supported (`DARLING_EMU_GUESTS` is empty by default and the in-process layer exists for aarch64 and x86_64 hosts only) |
+
+The 68k code of classic Mac OS applications is not a Mach-O architecture and is handled inside a PowerPC process; see [Classic Mac OS 68k code](m68k.md).
+
+### Which slice of a universal binary runs
+
+For a universal (fat) file `mldr` takes, in this order:
+
+1. a slice forced with `arch` or with binary preferences (`posix_spawnattr_setbinpref_np`);
+2. the host's own slice;
+3. the slices of the architectures the build runs in process, in this order: on x86_64 hosts i386, then ppc; on aarch64 hosts x86_64, i386, then ppc.
+
+If none of these exists and an external emulator is configured for one of the slices, that one is used. Otherwise the program stops with `No supported architecture found in fat binary.`
+
+How to choose a slice yourself is described for PowerPC in [Choosing a slice](powerpc.md#choosing-the-slice-of-a-universal-binary); it works the same way for the other architectures.

@@ -1,0 +1,106 @@
+# PowerPC (32-bit)
+
+Darling can run 32-bit PowerPC Mac OS X programs (the `ppc` slice of applications of the Mac OS X 10.4 and 10.5 era) on x86_64 hosts. The PowerPC code is run by an interpreter taken from the [Dolphin](https://dolphin-emu.org/) emulator (the `src/external/dolphin-ppc` submodule, from `darlinghq/darling-dolphin-ppc`), which `mldr` loads as the library `libdarling-ppc.so`. PowerPC support is still a work in progress, and it is off by default.
+
+What is supported:
+
+- 32-bit PowerPC (`ppc`, Mach-O cputype `0x12`) on x86_64 hosts. 64-bit PowerPC (`ppc64`) is not supported, and no aarch64 host runs PowerPC in process.
+- The emulated CPU reports itself as a G3: 32-byte cache lines, no AltiVec, one big-endian 32-bit address space. Programs that test for AltiVec at run time take their non-AltiVec path. AltiVec instructions are not implemented.
+
+## Building
+
+PowerPC needs two things in one build, both off by default. The [build instructions](../build-instructions.md#powerpc-ppc-programs) have the steps and the download of the compiler toolchain; they are not repeated here.
+
+- `-DDARLING_PPC=ON -DDARLING_PPC_TOOLCHAIN=<directory>` builds a ppc slice of the system libraries. Clang cannot compile for Darwin/PowerPC, so the slice is built from the same sources with a GCC 16.2 `powerpc-apple-darwin8` cross compiler (a vanilla GCC), linked with Darling's own ld64.
+- `"-DDARLING_EMU_GUESTS=i386;ppc"` builds the PowerPC backend into the loader. The `src/external/dolphin-ppc` submodule must be checked out. On x86_64 hosts the list is `i386` optionally followed by `ppc`.
+
+Keep `i386` in `DARLING_ARCHS` (it is there by default on x86_64 hosts): the libc build adds the legacy Mac OS X 10.4 and 10.5 symbol variants to the ppc slice only when the i386 slice is built, and the link of the ppc slice fails without them.
+
+With only one of the two options, PowerPC programs do not run. Without `ppc` in `DARLING_EMU_GUESTS`, `mldr` says `cannot run the PowerPC program <path>: this Darling was built without PowerPC support`; without `DARLING_PPC` the program starts but finds no ppc slice of the libraries it needs.
+
+Other options of the ppc slice, with their defaults, are in the [reference](reference.md): `DARLING_PPC_TRIPLE` (`powerpc-apple-darwin8`), `DARLING_PPC_DEPLOYMENT_TARGET` (`10.5`, the minimum system version the slice declares), `DARLING_PPC_HEADER_VERSION` (`10.15`, whose interfaces the slice is compiled against) and `DARLING_PPC_LIPO`.
+
+The ppc slice is built only for a list of libraries that each opt in with `darling_ppc_library` in their `CMakeLists.txt`, and is added to the library's universal file. The libraries include, among others, parts of CoreServices (CarbonCore, LaunchServices, AE, OSServices), ApplicationServices (QD, ATS, HIServices and others), Carbon's lower layers (HIToolbox and others), OpenGL and AGL, ColorSync, ImageIO, QuickTime, CoreAudio and AudioToolbox. AppKit and the higher Carbon layers are not built for ppc yet. For the exact list, search the sources for `darling_ppc_library`.
+
+The toolchain can also be built from source: `tools/ppc-toolchain` in the Darling sources has a README and the build script.
+
+## The cores of the backend
+
+The PowerPC backend has three ways of running code, chosen with the environment variable `DARLING_PPC_CORE` (read by each thread when it first runs guest code):
+
+| Value | What it is |
+|---|---|
+| `interpreter` | the plain interpreter. This is the default. |
+| `cached` | the cached interpreter: instructions are decoded into blocks once and the blocks are run |
+| `jit` | the JIT compiler: blocks are translated to host code. There is a JIT for x86_64 hosts (`Jit64`) and one for arm64 (`JitArm64`). |
+
+Any other value makes the program stop with `DARLING_PPC_CORE="..." is not a core: use interpreter, cached or jit`.
+
+For example:
+
+```
+DARLING_PPC_CORE=cached darling shell ./ppc-program
+```
+
+### State at the time of writing
+
+- The default core is the plain interpreter in the dolphin-ppc revision that Darling's master points to (`0c71e06`) and in the newest dolphin-ppc master (`0df0b9c`, 27 commits ahead of that pointer). A change that makes `jit` the default on x86_64 and arm64 hosts, [dolphin-ppc #60](https://github.com/darlinghq/darling-dolphin-ppc/pull/60), is still an open draft, because the JIT is not complete.
+- The JIT does not compile the whole instruction set. An instruction it has no translation for is run by the interpreter from inside the JIT, so `jit` works but gains little for code that uses those instructions.
+  - In the revision master points to, `Jit64` (x86_64 hosts, the ones that run PowerPC programs) compiles only `sc` and `icbi`.
+  - In dolphin-ppc master, `Jit64` also compiles branches (`b`, `bc`, `bclr`, `bcctr`, with block linking), the integer arithmetic, logical, shift, compare and condition-register instructions, `lwz`, `lwzu`, `stw` and `dcbz`. Everything else, including floating point, byte and halfword loads and stores, `mfspr` and `mtspr`, still falls back to the interpreter.
+  - `JitArm64` (arm64) compiles in addition the byte and halfword loads and stores, `lmw`, `stmw`, `mfspr`, `mtspr`, `mftb`, `tw`, `twi`, `sync` and cache hints; it has no floating-point translation either.
+
+Because the default is `interpreter` and the JIT is partial, set `DARLING_PPC_CORE=jit` only to test it.
+
+## Running PowerPC programs
+
+A PowerPC program needs no special command. `darling` runs a thin ppc Mach-O file as any other program:
+
+```
+darling shell ./hello
+```
+
+and a universal file that has a ppc slice, but no slice the host can run natively, runs its ppc slice. The libraries and frameworks it loads are Darling's ppc slices.
+
+### Choosing the slice of a universal binary
+
+A universal file that has a ppc slice and also i386 or x86_64 slices runs its native slice by default, because an x86_64 host prefers x86_64, then i386, then ppc. As on an Intel Mac with Rosetta, you can ask for the PowerPC half. This was added in Darling pull request 3345 and the pull requests it needs in `darling-xnu` (282, which Darling's master already includes) and `darling-system_cmds` (4, which Darling's master does not include yet: a build from the recorded `system_cmds` has no `arch -ppc` until the submodule pointer moves).
+
+- **`arch`**: `arch -ppc program` and `arch -arch ppc program`. Several names are tried in order: `arch -ppc -i386 program` prefers ppc, then i386. On a file without a ppc half, `arch -ppc` says `Bad CPU type in executable`.
+- **`posix_spawnattr_setbinpref_np`**: a program that starts others can list `CPU_TYPE_POWERPC` first in the binary preferences it passes to `posix_spawn`. If the file is universal and has none of the listed architectures, the spawn fails with `EBADARCH`; ending the list with `CPU_TYPE_ANY` keeps the regular choice. A file that is not universal is started whatever the list says. (Using the `__mldr_bprefs` variable directly does not work from a shell: it is internal and is removed before the program starts.)
+- **`sysctl.proc_exec_affinity`** (with `sysctlbyname`): sets the architecture that the programs a process starts prefer. It applies to `posix_spawn` and `execv`, and children made with `fork` keep it. A PowerPC process starts with the affinity PowerPC, so a universal program started from a PowerPC program runs its PowerPC half.
+- **Launch Services**, for applications opened with `open` or through Launch Services, apply these keys and settings in the order given:
+  1. The user's per-application setting "Open using Rosetta". Darling stores it in the preferences domain `com.apple.LaunchServices`, key `LSOpenUsingRosetta`, a dictionary whose keys are bundle identifiers (or the application's path, if it has no identifier) and whose values are booleans. When set, it overrides `LSPrefersPPC`, either way.
+  2. The Info.plist key `LSPrefersPPC` (boolean): PowerPC first.
+  3. The Info.plist array `LSArchitecturePriority`, whose entries are `i386`, `x86_64`, `ppc` and `ppc64`, in order of priority. Names the system cannot run (`ppc64`, `ppc` when there is no PowerPC support) are skipped.
+  4. The Info.plist key `LSRequiresNativeExecution` (boolean): the PowerPC architectures are left out of the list whatever asks for them. An application that has only PowerPC code is then not launched (error `kLSNoExecutableErr`).
+
+  An unusable list is not an error: it gives the regular choice. Where the "Open using Rosetta" setting is stored is Darling's own choice, as the macOS documentation does not say. There is no window for it, so it has to be written to the preferences by hand.
+
+Launch Services passes the order to launchd as the job's `BinaryOrderPreference`, which becomes the binary preferences of `posix_spawn`.
+
+`arch` and Launch Services only offer the PowerPC half when the system says it can run PowerPC programs. `mldr` says so in the commpage; a build without PowerPC support does not, and then the keys above leave ppc out.
+
+## Which APIs a PowerPC program can use
+
+- **System interfaces of Mac OS X 10.4 and 10.5.** The ppc slice is built from the same sources as the other slices (headers of 10.15 and a minimum of 10.5), so what a ppc program finds is Darling's own libSystem, CoreFoundation, Foundation, CoreGraphics, CoreText, OpenGL, LaunchServices and Carbon lower layers, as far as they have a ppc slice. See the list above. A program that needs a library that has no ppc slice fails at load time with a `Library not loaded` message.
+- **Window system: X11 only.** PowerPC programs reach the screen through the host's X11 libraries (Xlib, XRandR, XInput, Xcursor, EGL and others), called through a bridge in `mldr`. Wayland is not available to PowerPC programs: the Wayland client libraries (and PipeWire) are not bridged for ppc code, and a call into them fails. On a Wayland desktop, XWayland has to be available. Work on a Wayland backend for ppc is in progress.
+- **Host libraries and byte order.** A PowerPC program is big-endian and the host libraries are little-endian. The bridge converts calls, structures and callbacks between the two: for each library, a generated description of its functions and types in the host's, i386 and ppc32 layouts. Functions that are variadic, that take more than 32 arguments, or that take or return a structure by value (apart from small structures that are laid out the same in both ABIs) are not bridged.
+- **Darwin system calls** are made through Darling's libsystem_kernel, as for other architectures. A PowerPC program that makes a Darwin system call itself, with the `sc` instruction, is stopped with `the PowerPC program made a Darwin system call itself ... which Darling does not support`.
+
+## Known limits
+
+- **Signals.** The program's own signal handlers are not run yet: a fault or signal it would handle ends the process with that signal, as a process with no handler would.
+- **Misaligned accesses.** Misaligned floating-point loads and stores and `lmw`/`stmw` are carried out for the program. Other misaligned accesses that Mac OS X would not carry out end the process with `SIGBUS` (`the PowerPC program stopped on a misaligned access`).
+- **Speed.** Everything runs interpreted by default. See above for the JIT.
+- **Missing layers.** AppKit and the higher Carbon layers have no ppc slice yet; see the list above.
+
+## PEF (CFM) applications
+
+Classic-era Carbon applications in Code Fragment Manager (PEF) format run through `LaunchCFMApp`, a ppc Mach-O program installed in `System/Library/Frameworks/Carbon.framework/Versions/A/Support`. Run it with the path of the application file:
+
+```
+darling shell /System/Library/Frameworks/Carbon.framework/Versions/A/Support/LaunchCFMApp ./MyApp
+```
+
+The file is the PEF container itself or a MacBinary-wrapped one. How Launch Services picks `LaunchCFMApp` for a double-clicked classic application is not part of what this page confirms. Fragments for the 68k (CFM-68K) are not run: see [Classic Mac OS 68k code](m68k.md).
