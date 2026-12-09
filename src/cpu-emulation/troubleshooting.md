@@ -65,6 +65,55 @@ The program faulted, or made a misaligned access that the system does not carry 
 **`Library not loaded: ...`**
 A library that the program needs has no ppc slice. See [PowerPC](powerpc.md#building).
 
+## Following a PowerPC program and finding where it is stuck
+
+Both tools below are chosen with the environment variable `DARLING_PPC_TRACE`, a list of options separated by commas or spaces, and write to the standard error stream or, with `DARLING_PPC_TRACE_OUT`, to a file that they append to. Nothing is traced, and nothing costs more than a test, when the variable is unset. Several processes and threads can share one file: each line is one write.
+
+```
+darling shell env DARLING_PPC_TRACE=calls DARLING_PPC_TRACE_OUT=/Volumes/SystemRoot/tmp/ppc.trace <program>
+```
+
+**Tracing calls.** `calls` logs each call that PowerPC code makes across a boundary, with the thread, the name, the parameter registers `r3` to `r10` in hexadecimal, and the result when it returns (calls that make calls are indented):
+
+- a PEF application's calls into the classic Toolbox and the libraries it imports: `call InterfaceLib:TickCount(0x0, ...)`, then `call InterfaceLib:TickCount = 0x...`. The line of a call also shows `f1`, the first floating-point parameter, and the caller's return address. Calls of imports are traced through a small thunk, which passes on the registers `r3` to `r10`, `f1` to `f13` and the first eight words of stack parameters; AltiVec parameters are not kept, and `setjmp` and `longjmp` are not traced.
+- Mixed Mode crossings: `mixedmode ppc->68k 0x...(...)` and its result, and `mixedmode 68k->ppc ...` for 68k code calling PowerPC code.
+- the calls of a Mach-O program to the host libraries that `mldr` bridges (X11, FreeType, PulseAudio and the others): `host <function>(...)`, then `host <function> = 0x... (r4 ..., f1 ...)`.
+
+`syscalls` logs each system call that a PowerPC program makes: `syscall 3(0x4, ...)`, then `syscall 3 = 0x...`. The numbers are those of the i386 Linux ABI that Darling's libSystem speaks to `mldr`, not Darwin's. `traps` logs each trap that classic 68k code executes and the classic Toolbox serves, with the 68k registers it came with and `D0` and `A0` after it (the counts of `DARLING_M68K_TRACE=traps` are a report at the end instead).
+
+**Where is it stuck?** A program that shows a window and then does nothing, or uses CPU with no progress, can be asked where each of its threads is. Start it with `pcdump`:
+
+```
+darling shell env DARLING_PPC_TRACE=pcdump DARLING_PPC_TRACE_OUT=/Volumes/SystemRoot/tmp/ppc.trace <program>
+```
+
+and, while it is stuck, send the process the real-time signal `SIGRTMAX` from the host (the number the host reports for `kill -l RTMAX`; find the process of `mldr` for the program with `ps`, the processes of the container are the host's):
+
+```
+kill -s RTMAX <pid of mldr>
+```
+
+`pcdump=<seconds>` also dumps every that many seconds, which needs no signal. For each thread that runs PowerPC code the dump prints one block:
+
+```
+mldr: PowerPC thread 3 (host thread 82) runs guest code
+  pc  0x00001aa8  program`spin_leaf+0x28
+  lr  0x00001ae8  program`spin_middle+0x10
+  ctr 0x00000018  cr 0x40000008  xer 0x00000000  fpscr 0x00000000
+  r0  00001ae8  r1  ee8d1e50  r2  00000b70  r3  0015c7c8
+  ...
+  #0  0x00001b0c  program`spin_top+0x10
+  #1  0x00001b34  program`spinner+0x14
+```
+
+`pc`, `lr`, `ctr`, the condition and exception registers and `r0` to `r31` are the thread's; `#0`, `#1`, ... are the return addresses saved in the frames of the back chain (the stack pointer is `r1`). An address is named by the Mach-O image that holds it and its nearest symbol (`image`symbol+offset`; an image without symbols gives `image+offset`), or, for a PEF fragment, by its section (`PEF fragment 1 section 0 (code)+0x1a0`, with the offset in the section; use `pefcheck` or the fragment's map to name the routine). The header line says where the thread is: `runs guest code`, or, if it is inside `mldr` for a call that does not return, `is in mldr, in system call 0x<number>` (the i386 Linux number) or `is in the host library function <name>`. A thread that cannot be reached in half a second is reported as `did not reach a safe point`.
+
+The dump works on all three cores (`interpreter`, `cached`, `jit`): a thread that runs guest code gives its registers at its next safe point, the same one at which the program's own signal handlers run, and the dump itself uses a signal that no program can name (a Darwin program has only its own 31 signals) so that `SIGQUIT`, `SIGUSR1` and the rest stay the program's.
+
+With `pcdump` on, a thread that raises `SIGABRT`, `SIGSEGV`, `SIGBUS`, `SIGILL`, `SIGFPE` or `SIGTRAP` (an `abort()`, or a fault that the program's own handler passes on) is dumped at that moment too, with the header `raises signal <n>`. When the dump is made inside a signal handler, a second block follows, headed `was interrupted here by the signal handler above`, with the registers of the code the handler interrupted: that is where a fault happened.
+
+A thread that is inside the 68k engine is in a call of `mldr` that does not return until the 68k code ends or asks for a service, so its block names that call and shows the PowerPC registers of the call; trace what the 68k code asks for with `DARLING_PPC_TRACE=traps`.
+
 ## External emulators
 
 **`mldr: cannot run the <arch> program <path> under an external emulator: DARLING_EMULATOR_<ARCH> must start with the absolute path of the emulator`** (and the similar `... must be an absolute path`, `... is too long`, `... is not set: there is no default Darling loader for <arch> guests`)
