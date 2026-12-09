@@ -102,3 +102,23 @@ darling shell /System/Library/Frameworks/Carbon.framework/Versions/A/Support/Lau
 ```
 
 The file is the PEF container itself or a MacBinary-wrapped one. How Launch Services picks `LaunchCFMApp` for a double-clicked classic application is not part of what this page confirms. Fragments for the 68k (CFM-68K) are not run: see [Classic Mac OS 68k code](m68k.md).
+
+### Starting an application by its path
+
+You do not have to type the path of `LaunchCFMApp`. In Darling, `execve`, `posix_spawn` and so a shell, a script or `system()` start a classic application by the path of its file:
+
+```
+darling shell ./MyApp
+```
+
+This is a Darling extension, not macOS behaviour. On macOS the kernel does not execute a PEF file (the exec fails) and Launch Services runs a double-clicked classic application through `LaunchCFMApp` instead. Because Darling is mostly used from a shell, Darling's `execve` does the same hand-over: the program that runs is `LaunchCFMApp`, with the application's path as its one argument, so the process, its exit status, its signals and its standard input, output and error are the launcher's, and `DARLING_PPC_CORE`, `DARLING_PPC_TRACE` and the other variables of the environment reach it as they do when you run the launcher yourself. The `argv[0]` you gave stays `argv[0]`. The other arguments are not passed on: `LaunchCFMApp` takes the application as its only argument and a classic application has no command line.
+
+A file is started this way when it is not a Mach-O or universal binary and not a `#!` script, and one of these holds:
+
+- its data fork is a PEF container (it starts with `Joy!peff`);
+- it is a MacBinary file whose file type is `APPL` and whose data fork is a PEF container, or whose resource fork has a `cfrg` or a `CODE` resource with ID 0;
+- its data fork is empty or is not a PEF container, and its resource fork has a `cfrg` or `CODE` resource with ID 0. The resource fork is read the way the launcher does: the `com.apple.ResourceFork` extended attribute (the AppleDouble `._` file next to the file, where the file system cannot keep the attribute, is part of it), or else the data fork of `<name>.rsrc`. If the file has Finder info whose file type is not `APPL`, it is left alone.
+
+Nothing else changes. A Mach-O, universal or `#!` file is run as before, and so is a text file (as a shell script); any other file, including a file whose resource fork has no `cfrg` 0 or `CODE` 0, still fails with `ENOEXEC`. The check reads the resource fork only for a file that would otherwise fail. A directory is not started, so the application bundle `MyApp.app` is not: exec its executable, `MyApp.app/Contents/MacOS/MyApp`, which is a PEF container in the first case above.
+
+This needs the PowerPC emulation (`-DDARLING_PPC=ON` at build time), which is what installs `LaunchCFMApp`. Without it nothing in this section applies: a PEF file fails as it did before.
