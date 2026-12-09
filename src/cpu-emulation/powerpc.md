@@ -20,7 +20,7 @@ With only one of the two options, PowerPC programs do not run. Without `ppc` in 
 
 Other options of the ppc slice, with their defaults, are in the [reference](reference.md): `DARLING_PPC_TRIPLE` (`powerpc-apple-darwin8`), `DARLING_PPC_DEPLOYMENT_TARGET` (`10.5`, the minimum system version the slice declares), `DARLING_PPC_HEADER_VERSION` (`10.15`, whose interfaces the slice is compiled against) and `DARLING_PPC_LIPO`.
 
-The ppc slice is built only for a list of libraries that each opt in with `darling_ppc_library` in their `CMakeLists.txt`, and is added to the library's universal file. The libraries include, among others, parts of CoreServices (CarbonCore, LaunchServices, AE, OSServices), ApplicationServices (QD, ATS, HIServices and others), Carbon's lower layers (HIToolbox and others), OpenGL and AGL, ColorSync, ImageIO, QuickTime, CoreAudio and AudioToolbox. AppKit and the higher Carbon layers are not built for ppc yet. For the exact list, search the sources for `darling_ppc_library`.
+The ppc slice is built only for a list of libraries that each opt in with `darling_ppc_library` in their `CMakeLists.txt`, and is added to the library's universal file. The libraries include, among others, parts of CoreServices (CarbonCore, LaunchServices, AE, OSServices), ApplicationServices (QD, ATS, HIServices and others), Carbon's lower layers (HIToolbox and others), OpenGL and AGL, ColorSync, ImageIO, QuickTime, CoreAudio and AudioToolbox, and from the `cocotron` submodule AppKit, Cocoa, CoreGraphics, CoreText, QuartzCore, CoreData, CoreAutoLayout and CollectionViewCore, together with CoreFoundation and Foundation. Cocoa and Carbon applications can therefore run, on X11 (see the limits below). For the exact list, search the sources and submodules for `darling_ppc_library`.
 
 The toolchain can also be built from source: `tools/ppc-toolchain` in the Darling sources has a README and the build script.
 
@@ -93,7 +93,7 @@ Launch Services passes the order to launchd as the job's `BinaryOrderPreference`
 - **Signals.** The program's own signal handlers are not run yet: a fault or signal it would handle ends the process with that signal, as a process with no handler would.
 - **Misaligned accesses.** Misaligned floating-point loads and stores and `lmw`/`stmw` are carried out for the program. Other misaligned accesses that Mac OS X would not carry out end the process with `SIGBUS` (`the PowerPC program stopped on a misaligned access`).
 - **Speed.** Everything runs interpreted by default. See above for the JIT.
-- **Missing layers.** AppKit and the higher Carbon layers have no ppc slice yet; see the list above.
+- **Window system.** Only the X11 backends of AppKit and CoreGraphics are built for ppc; there is no ppc Wayland backend yet, so ppc GUI programs need an X server (XWayland on a Wayland desktop).
 
 ## PEF (CFM) applications
 
