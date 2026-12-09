@@ -50,4 +50,38 @@ For a universal (fat) file `mldr` takes, in this order:
 
 If none of these exists and an external emulator is configured for one of the slices, that one is used. Otherwise the program stops with `No supported architecture found in fat binary.`
 
-How to choose a slice yourself is described for PowerPC in [Choosing a slice](powerpc.md#choosing-the-slice-of-a-universal-binary); it works the same way for the other architectures.
+### Forcing a specific slice
+
+To run a particular slice of a universal file instead of the one `mldr` would pick, use one of these. They work for every architecture the build can run (`x86_64`, `i386`, `ppc`, and on aarch64 hosts `arm64`).
+
+- **From the shell, with `arch`:**
+
+  ```
+  darling shell arch -i386 ./program arguments...
+  darling shell arch -x86_64 ./program
+  darling shell arch -arch ppc ./program
+  ```
+
+  `arch -<name>` and `arch -arch <name>` are equivalent. `-32` and `-64` mean `i386` and `x86_64`. With several names, they are tried in order: `arch -ppc -i386 ./program` runs the ppc slice if there is one, else the i386 slice. If the file is universal and has none of the listed slices, `arch` says `Bad CPU type in executable`. Without options, `arch` reads its order from the `ARCHPREFERENCE` environment variable, as described in `man arch`.
+
+  A file that has only one architecture is started whatever you ask for, as on current macOS (Mojave refused it).
+
+- **From a program, with binary preferences:** a program that starts another one can pass the preferred architectures to `posix_spawn`:
+
+  ```c
+  posix_spawnattr_t attr;
+  cpu_type_t prefs[] = { CPU_TYPE_I386, CPU_TYPE_ANY };
+  size_t count;
+
+  posix_spawnattr_init(&attr);
+  posix_spawnattr_setbinpref_np(&attr, 2, prefs, &count);
+  posix_spawn(&pid, path, NULL, &attr, argv, environ);
+  ```
+
+  The first listed architecture that the file has is run. If the file is universal and has none of them, `posix_spawn` fails with `EBADARCH`; ending the list with `CPU_TYPE_ANY`, as above, falls back to the regular choice instead. `sysctlbyname("sysctl.proc_exec_affinity", ...)` sets a preferred architecture for everything a process starts with `posix_spawn` or `execv` (see [PowerPC](powerpc.md#choosing-the-slice-of-a-universal-binary)).
+
+- **For applications, with Launch Services:** an application bundle opened with `open` or through Launch Services runs the slices in the order of its Info.plist array `LSArchitecturePriority` (entries `x86_64`, `i386`, `ppc`, `ppc64`). Unknown names and architectures this build cannot run are skipped, and a list that matches nothing gives the regular choice. The PowerPC-specific keys (`LSPrefersPPC`, `LSRequiresNativeExecution` and the per-application "Open using Rosetta" setting) are described on the [PowerPC](powerpc.md#choosing-the-slice-of-a-universal-binary) page.
+
+Setting `__mldr_bprefs` yourself does not work: it is an internal variable that `mldr` removes before the program's shell or launcher passes it on. Use one of the ways above.
+
+`arch -ppc` needs a Darling whose `system_cmds` submodule includes darling-system_cmds pull request 4; see [PowerPC](powerpc.md#choosing-the-slice-of-a-universal-binary).
