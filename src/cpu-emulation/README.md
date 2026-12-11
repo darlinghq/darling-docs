@@ -40,6 +40,22 @@ If a build runs an architecture in process, the external emulator is not used fo
 
 The 68k code of classic Mac OS applications is not a Mach-O architecture and is handled inside a PowerPC process; see [Classic Mac OS 68k code](m68k.md).
 
+### arm64 instructions the host CPU lacks
+
+Programs built for Apple silicon may use instructions of Arm architecture extensions that older aarch64 CPUs do not have, such as an Armv8.0 Cortex-A53. On such a host the instruction raises SIGILL. For the instructions Darling knows, its signal handler makes the program go on as if the CPU had executed them, before the program's own signal handlers or a debugger see the signal:
+
+- it replaces the instruction with an equivalent one where that takes one instruction (for example a load-acquire `LDAR` for an `LDAPR`), or else with a branch to a short sequence that it places near the code;
+- where it cannot change the code, it performs the instruction in the handler, each time it faults.
+
+Code is changed only where an instruction has faulted. Instructions it does not know end the program with SIGILL, as before (a debugger sees an `EXC_BAD_INSTRUCTION` exception first).
+
+| Arm feature | Instructions |
+|---|---|
+| FEAT_LRCPC | `LDAPR`, `LDAPRB`, `LDAPRH` |
+| FEAT_LRCPC2 | `LDAPUR`, `LDAPURB`, `LDAPURH`, `LDAPURSB`, `LDAPURSH`, `LDAPURSW`, `STLUR`, `STLURB`, `STLURH` |
+
+LSE atomics (FEAT_LSE: `CAS`, `SWP`, `LDADD` and the rest) are not handled yet. The variable `DARLING_ARM64_INSN_EMU` turns this off or changes it (see [the reference](reference.md#environment-variables-run-time)).
+
 ### Which slice of a universal binary runs
 
 For a universal (fat) file `mldr` takes, in this order:
