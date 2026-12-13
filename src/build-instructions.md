@@ -1,8 +1,151 @@
-# Build Instructions
+# Installing Darling
+
+There are two ways to install Darling:
+
+* **Install a nightly build** (recommended). Nightly builds are prebuilt from the latest source every day. You don't need a compiler, the source code or any `-dev` packages, only the libraries Darling uses at run time.
+* **[Build from source](#build-from-source)**, if you want to work on Darling itself, or if the nightly builds don't work on your distribution.
+
+## Install a nightly build
+
+> **Note:** Nightly builds are untested snapshots of the latest source, and any of them may be broken. If today's build doesn't work, try an older one.
+
+### Requirements
+
+* A 64-bit x86 (x86-64) or arm64 (AArch64) machine. Run `uname -m` if you're not sure: `x86_64` means x86-64 and `aarch64` means arm64.
+* Linux 5.0 or newer.
+* A recent distribution. The nightly builds are built against the libraries of **Ubuntu 26.04**, and that is the distribution where everything works. Darling itself starts on any distribution with glibc 2.36 or newer. However, it loads many libraries of your system while it runs, and it expects exactly the versions Ubuntu 26.04 has. When a distribution has a different version of a library, whatever needs that library doesn't work. The list for each distribution below says what is missing.
+
+### Install the dependencies
+
+These are ordinary library packages, and most desktop systems have nearly all of them already.
+
+**Ubuntu 26.04**
+
+Everything Darling uses is available.
+
+```bash
+sudo apt install xz-utils libegl1 libgl1 libopengl0 libgles1 libgles2 libglu1-mesa \
+ocl-icd-libopencl1 libvulkan1 libgbm1 libx11-6 libxcursor1 libxext6 libxi6 libxrandr2 \
+libxkbfile1 libxkbcommon0 libwayland-client0 libwayland-cursor0 libwayland-egl1 \
+libcairo2 libfontconfig1 libfreetype6 libpng16-16t64 libjpeg-turbo8 libgif7 libtiff6 \
+libdbus-1-3 libpulse0 libfuse2t64 libllvm21 libavcodec62 libavformat62 libavutil60 \
+libswresample6 libswscale9
+```
+
+**Arch Linux**
+
+```bash
+sudo pacman -S --needed xz libglvnd glu ocl-icd vulkan-icd-loader mesa libx11 libxcursor \
+libxext libxi libxrandr libxkbfile libxkbcommon wayland cairo fontconfig freetype2 libpng \
+libjpeg-turbo giflib libtiff dbus libpulse fuse2 llvm21-libs
+```
+
+Missing on Arch Linux:
+
+* **FFmpeg 8.** Arch has FFmpeg 9, so audio and video decoding, which Darling does through FFmpeg, is not available.
+* **OpenGL ES 1**, which only iOS apps use.
+
+**Fedora 45**
+
+```bash
+sudo dnf install xz libglvnd-egl libglvnd-glx libglvnd-opengl libglvnd-gles mesa-libGLU \
+ocl-icd vulkan-loader mesa-libgbm libX11 libXcursor libXext libXi libXrandr libxkbfile \
+libxkbcommon libwayland-client libwayland-cursor libwayland-egl cairo fontconfig freetype \
+libpng giflib libtiff dbus-libs pulseaudio-libs fuse-libs llvm21-libs
+```
+
+Missing on Fedora 45:
+
+* **FFmpeg 8.** Fedora and RPM Fusion have FFmpeg 9, so audio and video decoding, which Darling does through FFmpeg, is not available.
+* **libjpeg 8** (`libjpeg.so.8`). Fedora's libjpeg-turbo provides `libjpeg.so.62` instead, so Darling can't read or write JPEG images through libjpeg.
+
+**Debian testing**
+
+```bash
+sudo apt install xz-utils libegl1 libgl1 libopengl0 libgles1 libgles2 libglu1-mesa \
+ocl-icd-libopencl1 libvulkan1 libgbm1 libx11-6 libxcursor1 libxext6 libxi6 libxrandr2 \
+libxkbfile1 libxkbcommon0 libwayland-client0 libwayland-cursor0 libwayland-egl1 \
+libcairo2 libfontconfig1 libfreetype6 libpng16-16t64 libgif7 libtiff6 libdbus-1-3 \
+libpulse0 libllvm21
+```
+
+Missing on Debian testing:
+
+* **FFmpeg 8.** Debian testing has FFmpeg 9, so audio and video decoding, which Darling does through FFmpeg, is not available.
+* **libjpeg 8** (`libjpeg.so.8`). Debian's libjpeg62-turbo provides `libjpeg.so.62` instead, so Darling can't read or write JPEG images through libjpeg.
+* **FUSE 2** (`libfuse.so.2`), which Debian testing no longer packages. Disk images can't be mounted, so `hdiutil attach` doesn't work.
+
+Other distributions with glibc 2.36 or newer, such as Debian 12 and 13 or Ubuntu 24.04, can run the nightly builds too, but they have older versions of more of these libraries, so more is missing. If you need everything to work there, [build from source](#build-from-source).
+
+### Download
+
+Nightly builds are listed at [downloads.darlinghq.org](https://downloads.darlinghq.org/#/nightly/), in one folder per day (`YYYYMMDD`). Builds are kept for 7 days. Open a folder and download two archives:
+
+* `darling-<date>-<commit>-macho.tar.xz`, which you always need. It is the same for every machine.
+* One host archive that matches your machine: `darling-<date>-<commit>-host-x86_64.tar.xz` for x86-64, or `darling-<date>-<commit>-host-arm64.tar.xz` for arm64.
+
+Both archives must come from the same folder. Don't combine archives from different days. To verify the downloads, also download `darling-<date>-<commit>-SHA256SUMS`.
+
+### Install
+
+If you have built and installed Darling from source before, [uninstall](uninstall.md) it first, so that there is only one Darling on your system.
+
+Both archives unpack into `/opt/darling`. Extract them as root, so that file ownership and permissions are kept: the `darling` launcher needs its setuid bit.
+
+```bash
+# The file prefix of the build you downloaded, and your machine's architecture
+BUILD=darling-20261212-6776afab16
+ARCH=x86_64      # or: arm64
+
+# Optional: verify the downloads
+sha256sum -c --ignore-missing $BUILD-SHA256SUMS
+
+# Extract both archives into /
+sudo tar -xJf $BUILD-macho.tar.xz -C /
+sudo tar -xJf $BUILD-host-$ARCH.tar.xz -C /
+```
+
+Darling is installed in `/opt/darling` and cannot be moved elsewhere, because that path is built into it. Add Darling to your `PATH`, for example in `~/.bashrc`:
+
+```bash
+export PATH="/opt/darling/bin:$PATH"
+```
+
+Then open a new terminal and start a [Darling shell](darling-shell.md):
+
+```bash
+darling shell
+```
+
+The first start sets up your [Darling prefix](darling-prefix.md) in `~/.darling`, which takes a moment.
+
+### Update to a newer build
+
+Stop Darling first, then remove the old installation before you extract the new archives, so that no stale files are left behind:
+
+```bash
+darling shutdown
+sudo rm -rf /opt/darling
+```
+
+Then [install](#install) the new build as before. Your Darling prefix (`~/.darling`) is kept.
+
+### Uninstall a nightly build
+
+```bash
+darling shutdown
+sudo rm -rf /opt/darling
+```
+
+Also remove the `PATH` line you added. This keeps your Darling prefix: to remove that too, delete `~/.darling`.
+
+## Build from source
+
+If you have installed a nightly build, [uninstall it](#uninstall-a-nightly-build) first.
 
 You must be running a 64-bit x86 Linux distribution. Darling cannot be used on a 32-bit x86 system, not even to run 32-bit applications.
 
-# Dependencies
+### Dependencies
 
 Clang is required to compile Darling; at least Clang 11 is required. You can force a specific version of Clang (if it is installed on your system) by editing `Toolchain.cmake`.
 
@@ -173,7 +316,7 @@ libxkbfile-dev openssl-dev libexecinfo-dev build-base xdg-user-dirs vulkan-loade
 These are the minimum requirements for building and running Darling on Alpine.
 Of course, if you want to run GUI applications, you'll also need a desktop environment.
 
-# Fetch the Sources
+### Fetch the Sources
 
 Darling uses git-lfs. Set this up if needed with [official instructions](https://github.com/git-lfs/git-lfs/wiki/Installation).
 
@@ -187,7 +330,7 @@ GIT_CLONE_PROTECTION_ACTIVE=false git clone --recursive https://github.com/darli
 
 **Attention:** The source tree requires up to 5 GB of disk space!
 
-# Updating sources
+### Updating sources
 
 If you have already cloned Darling and would like to get the latest changes, do this in the source root:
 
@@ -197,7 +340,7 @@ git pull
 git submodule update --init --recursive
 ```
 
-# Build
+### Build
 
 The build system of Darling is CMake. Makefiles are generated by CMake by default.
 
@@ -206,7 +349,7 @@ To build Darling for a different architecture than the build machine, see
 
 **Attention:** The build may require up to 16 GB of disk space! The Darling installation itself then takes up to 1 GB.
 
-## Building and Installing
+#### Building and Installing
 
 Now let's build Darling:
 
@@ -230,16 +373,16 @@ sudo make install
 
 
 
-## Build Options
+#### Build Options
 
-### Disabling 32-bit Libraries
+##### Disabling 32-bit Libraries
 
 Darling normally builds both 32-bit and 64-bit versions of all libraries, to enable 32-bit programs to run under Darling.
 However, this means Darling also requires 32-bit version of certain native libraries. If you can't setup a multilib environment or you just
 want to build only the 64-bit components, append `-DTARGET_i386=OFF` when you run `cmake` to disable building the 32-bit components.
 That is, run `cmake -DTARGET_i386=OFF ..` instead of `cmake ..`.
 
-### PowerPC (ppc) Programs
+##### PowerPC (ppc) Programs
 
 On x86_64 hosts, Darling can also run 32-bit PowerPC Mac OS X programs (the ppc slice of applications from the Mac OS X 10.4 and 10.5 era). This is off by default and needs two configure options together:
 
@@ -260,40 +403,40 @@ If only one of the two options is set, ppc programs do not run: without the inte
 
 The ppc slice makes the build of the libraries that have one take roughly twice as long. PowerPC support is still a work in progress: command-line programs and much of CoreFoundation, Foundation, CoreGraphics, OpenGL, CoreText, LaunchServices and Carbon's lower layers work, while AppKit and the higher Carbon layers are not built for ppc yet.
 
-### Parallel Builds
+##### Parallel Builds
 
 Another way to speed up the build is to run `make` with multiple jobs. For this, run `make -j8` instead, where 8 is a number of current jobs to run of your choosing. In general, avoid running more jobs than twice the amount CPU cores of your machine.
 
-### "Unified" JavaScriptCore Builds
+##### "Unified" JavaScriptCore Builds
 
 If you still want to build JavaScriptCore and have a bit of RAM to spare, JavaScriptCore also supports a build mode known as ["unified builds"](https://blogs.gnome.org/mcatanzaro/2018/02/17/on-compiling-webkit-now-twice-as-fast/). This build mode can cut JSC build times in half, at the expense of causing slightly higher RAM usage. This build mode can be enabled in Darling by adding `-DJSC_UNIFIED_BUILD=ON` when configuring the build.
 That is, run `cmake -DJSC_UNIFIED_BUILD=ON ..` instead of `cmake ..`.
 
-### Ninja build system
+##### Ninja build system
 
 As an alternative to `make`, `ninja` comes with parallelism on by default and a nicer progress indicator.
 
 Follow the normal build instructions until you get to the `cmake ..` step. Replace that with `cmake .. -GNinja`. Now you can build with `ninja` instead of `make`.
 
-#### Ninja fails to link libcsu
+###### Ninja fails to link libcsu
 
 If you are using Ninja, the library "libcsu" might fail to link. The solution is to remove the library located at "./src/external/csu/libcsu.a" and try again. See [this issue](https://github.com/darlinghq/darling/issues/915) for more information.
 
-### Debug Builds
+##### Debug Builds
 
 By default, CMake setups up a non-debug, non-release build.
 If you run LLDB and encounter messages indicating a lack of debug symbols, make sure you are doing a debug build. To do this, use `-DCMAKE_BUILD_TYPE=Debug` with `cmake`.
 
-### Unit tests
+##### Unit tests
 
 Darling has a limited number of unit tests. These are not currently built by default, but this can be enabled with '-DENABLE_TESTS=1' (given as a flag to `cmake`).
 These tests are then installed to /usr/libexec within your Darling container.
 
-### Additional, Non-standard Binaries
+##### Additional, Non-standard Binaries
 
 Darling tries to stick to a standard macOS installation as much as possible. However, if you would like to build and install some additional packages (such as GNU tar), you can add `-DADDITIONAL_PACKAGES=ON`.
 
-### Custom Installation Prefix
+##### Custom Installation Prefix
 
 To install Darling in a custom directory, use the ``CMAKE_INSTALL_PREFIX`` CMake option. However, a Darling installation is **NOT** portable, because the installation prefix is hardcoded into the ``darling`` executable. This is intentional. If you do move your Darling installation, you will get this error message:
 ```
@@ -302,13 +445,13 @@ Cannot open mnt namespace file: No such file or directory
 ```
 If you wish to properly move your Darling installation, the only supported option is for you to uninstall your current Darling installation, and then rebuild Darling with a different installation prefix.
 
-### Manually Setting CMAKE_C_COMPILER and CMAKE_CXX_COMPILER.
+##### Manually Setting CMAKE_C_COMPILER and CMAKE_CXX_COMPILER.
 
 If `CMAKE_C_COMPILER` and `CMAKE_CXX_COMPILER` are not already set, the configuration script will try to locate `clang`/`clang++`.
 
 Normally, you don't need to worry about setting these variables. With that being said, you can add `-DCMAKE_C_COMPILER="/absolute/path/to/clang"` and `-DCMAKE_CXX_COMPILER="/absolute/path/to/clang++"` when configuring the build to force the configuration script to use a specific clang compiler.
 
-### Building Only Certain Components
+##### Building Only Certain Components
 
 By default, almost all of Darling is built, similar to what would be a full macOS installation. However, you can also choose to only build certain components of Darling with the `COMPONENTS` configuration option in CMake. This is a comma-separated list of components to build. So, for example, you might specify `-DCOMPONENTS=cli,python` as a flag to `cmake`. By default, `COMPONENTS` is set to `stock` (which includes various other components). The following components are currently recognized:
 
@@ -335,15 +478,15 @@ By default, almost all of Darling is built, similar to what would be a full macO
     * `stock` - Includes `cli`, `python`, `ruby`, `perl`, and `gui_stubs` (these implicitly include `core`, `system`, `gui`, and `gui_frameworks`). This is the default component selected for standard builds and is intended to match the software included by default with a standard macOS installation.
     * `all` - Includes every single other component. In other words, this includes `stock`, `jsc`, `webkit`, and `cli_extra`.
 
-## Known Issues
+#### Known Issues
 
 See [Common Issues](common-issues.md) for runtime issues with Darling.
 
-### Compiler Optimizations
+##### Compiler Optimizations
 
 Compiler optimization flags like `-O2` are not actively tested and may cause the build to fail.
 
-### BackBox
+##### BackBox
 
 If your distribution is Backbox and you run into build issues try the following commands:
 
@@ -352,7 +495,7 @@ sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-6.0 600
 sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-6.0 600
 ```
 
-### Broken Symbolic Link
+##### Broken Symbolic Link
 
 Darling relies heavily on symbolic links. It is important to build Darling on a filesystem that supports this feature.
 
