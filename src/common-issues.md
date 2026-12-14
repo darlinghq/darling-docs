@@ -52,3 +52,30 @@ If you try to use an unsupported file system, this error will be printed:
 ```
 Cannot mount overlay: Invalid argument
 ```
+
+## Cannot load libXXX.so.N (ELF)
+
+Example:
+
+```
+Cannot load libjpeg.so.8 (ELF): libjpeg.so.8: cannot open shared object file: No such file or directory
+```
+
+Some macOS libraries in Darling, such as those for image decoding, fonts and graphics, call into libraries on your Linux system (libjpeg, libpng, libtiff, FreeType, X11 and others). Darling looks up each of these libraries by the exact versioned name it had on the system Darling was built on. The library is loaded the first time a program uses it, so the program may run for a while and then abort when it first opens, for example, a JPEG image.
+
+To check which versions your system has:
+
+```
+/sbin/ldconfig -p | grep libjpeg
+```
+
+If the name from the error is missing, install the package that provides it. Your package manager can tell you which one (on Debian and Ubuntu, install `apt-file` and run `sudo apt-file update` first):
+
+```
+apt-file search libjpeg.so.8          # Debian and Ubuntu
+dnf provides '*/libjpeg.so.8'         # Fedora
+```
+
+If you installed Darling's `.deb` packages with `dpkg -i`, run `sudo apt -f install` to install the missing dependencies.
+
+Distributions do not always ship the same version of a library. For example, Ubuntu provides `libjpeg.so.8`, while Debian and Fedora provide `libjpeg.so.62`. Packages built on one distribution may then not run on another. In that case, [build Darling from source](build-instructions.md) on the system where you use it.
