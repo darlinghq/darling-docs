@@ -79,3 +79,15 @@ dnf provides '*/libjpeg.so.8'         # Fedora
 If you installed Darling's `.deb` packages with `dpkg -i`, run `sudo apt -f install` to install the missing dependencies.
 
 Distributions do not always ship the same version of a library. For example, Ubuntu provides `libjpeg.so.8`, while Debian and Fedora provide `libjpeg.so.62`. Packages built on one distribution may then not run on another. In that case, [build Darling from source](build-instructions.md) on the system where you use it.
+
+Some optional or dynamically loaded host libraries fail without printing `Cannot load ... (ELF)` when their expected version is missing:
+
+- **LLVM (`libLLVM-N.so`, `libLLVM-N.so.1`, or `libLLVM.so.N.1`):** Darling's Metal shader compiler (`libiridium.dylib`) loads the build host's LLVM shared library. If it is missing, Metal reports zero GPU devices (`MTLCopyAllDevices()` returns an empty list), which can cause Metal apps to crash when indexing the device list.
+- **FFmpeg (`libavcodec.so.N`, `libavformat.so.N`, `libavutil.so.N`, `libswresample.so.N`, `libswscale.so.N`):** Darling's media wrappers are optional. When their expected versions are missing, video and audio assets open with no tracks, compressed audio/video codecs fail, or video frame conversion falls back to a slower built-in software loop.
+
+To see which versions your installed Darling expects:
+
+```
+grep -a -o -h -E 'libLLVM[A-Za-z0-9._-]*\.so(\.[0-9]+)*' /usr/libexec/darling/usr/lib/darling/libiridium.dylib /usr/local/libexec/darling/usr/lib/darling/libiridium.dylib 2>/dev/null | sort -u
+grep -a -o -h -r --include='*.dylib' -E 'lib(av|sw)[a-z]+\.so\.[0-9]+' /usr/libexec/darling/usr/lib/native /usr/local/libexec/darling/usr/lib/native 2>/dev/null | sort -u
+```
