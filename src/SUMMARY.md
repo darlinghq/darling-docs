@@ -9,6 +9,7 @@
   - [Darling shell](darling-shell.md)
   - [Darling prefix](darling-prefix.md)
   - [Installing software](installing-software.md)
+  - [Launchers and scripts](launchers-and-scripts.md)
   - [What to try](what-to-try.md)
   - [Common issues](common-issues.md)
   - [CPU emulation](cpu-emulation/README.md)
