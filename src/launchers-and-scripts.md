@@ -133,10 +133,9 @@ $ darpath --unmap Games
 
 A mapping is a symbolic link in the prefix (`<prefix>/Volumes/<name>`), so a running container sees it
 at once and nothing is mounted. The names the system image owns (`SystemRoot`, `DarlingEmulatedDrive`)
-cannot be used, and a *mapping of your own* may not name the host's root or a system directory (`/dev`,
-`/proc`, `/sys`, `/etc`, `/boot`, `/run`, `/root`): the guest already reaches the host's root as
-`/Volumes/SystemRoot`, and a mapping that let a program write the host's `/etc` would take it out of its
-prefix. Once a directory is mapped, `darpath -d` names paths under it by the mapping.
+cannot be used, and a *mapping of your own* may not name the host's root: the guest already reaches it as
+`/Volumes/SystemRoot`. Any other host directory can be mapped, system directories such as `/dev` or `/etc`
+included, since the guest reaches every host path through `/Volumes/SystemRoot` anyway. Once a directory is mapped, `darpath -d` names paths under it by the mapping.
 
 ## JSON
 
