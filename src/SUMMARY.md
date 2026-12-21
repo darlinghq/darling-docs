@@ -10,6 +10,8 @@
   - [Darling prefix](darling-prefix.md)
   - [Installing software](installing-software.md)
   - [Launchers and scripts](launchers-and-scripts.md)
+  - [Running software](running-software/README.md)
+    - [Classic Mac OS software](running-software/classic.md)
   - [What to try](what-to-try.md)
   - [Common issues](common-issues.md)
   - [CPU emulation](cpu-emulation/README.md)
