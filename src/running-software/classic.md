@@ -47,38 +47,41 @@ from:
 ### Unpacking downloads
 
 Classic software usually comes as a StuffIt archive (`.sit`), a BinHex file (`.hqx`), a Compact Pro archive (`.cpt`),
-a MacBinary file (`.bin`) or a disk image. On the host, `unar` (from The Unarchiver) unpacks all of these
-archive formats. Tell it to keep resource forks as `._` files:
+a MacBinary file (`.bin`) or a disk image. Darling comes with `unar` and `lsar` (from The Unarchiver), so unpack archives
+inside Darling:
+
+```bash
+# Inside Darling (darling shell)
+lsar ~/Downloads/SomeProgram.sit          # list what is in the archive
+mkdir -p ~/Classic
+unar -o ~/Classic ~/Downloads/SomeProgram.sit
+```
+
+Darling's `unar` stores each file the way macOS does: the resource fork goes into the `com.apple.ResourceFork` extended
+attribute and the file type and creator into `com.apple.FinderInfo`, a file whose data fork is empty is still created
+(with size 0), and no `._` files are left behind. It also unpacks archives inside archives, such as a `.sit` archive
+inside a `.hqx` file.
+
+#### Unpacking on the Linux host
+
+If you unpack with `unar` on the Linux host instead, tell it to keep resource forks as `._` files, which Darling reads:
 
 ```bash
 # On the Linux host
 unar -forks hidden -o ~/Downloads/classic SomeProgram.sit
 ```
 
-`-forks` (short: `-k`) takes one of these values:
-
-- `hidden` writes each resource fork and the Finder information to an AppleDouble file `._<name>` next to the file. This is
-  what Darling reads.
-- `visible`, the default, writes the same AppleDouble data to a file `<name>.rsrc`. Darling does not read an AppleDouble
-  file under that name, so the program does not start.
-- `skip` throws resource forks away, which leaves nothing to run.
-
-`unar` also unpacks archives inside archives, such as a `.sit` archive inside a `.hqx` file.
-
-When a program has an empty data fork, `unar` may write only the `._<name>` file and no `<name>`. If you run
-`LaunchCFMApp` with the program's path, it creates the missing empty file itself, but running the program's file directly
-or opening it with `open` needs the file to exist, so create it:
-
-```bash
-# On the Linux host
-touch ~/Downloads/classic/"Some Program"
-```
+The default, `-forks visible`, writes the resource fork to a file `<name>.rsrc` in AppleDouble format, which Darling
+does not read, and `-forks skip` throws resource forks away. When a program has an empty data fork, the host `unar` may
+write only the `._<name>` file and no `<name>`. Running the program by its path or with `open` needs the file to exist,
+so create it with `touch` (`LaunchCFMApp` creates it itself).
 
 ### Copying into the prefix
 
-You can run a program where it is, for example from `~/Downloads` inside Darling, which is linked to your Linux
-`Downloads` folder (see [Darling shell](../darling-shell.md)). To keep it inside the prefix, copy it from inside Darling,
-with `ditto`, which copies resource forks and extended attributes:
+Programs unpacked with Darling's `unar` into the prefix are already in place. You can also run a program where it is,
+for example from `~/Downloads` inside Darling, which is linked to your Linux `Downloads` folder (see
+[Darling shell](../darling-shell.md)). To copy a program into the prefix, copy it from inside Darling, with `ditto`, which
+copies resource forks and extended attributes:
 
 ```bash
 # Inside Darling (darling shell)
