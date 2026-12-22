@@ -234,13 +234,15 @@ sudo dnf install python3 make cmake clang bison dbus-devel flex glibc-devel fuse
 elfutils-libelf-devel cairo-devel freetype-devel libjpeg-turbo-devel fontconfig-devel libglvnd-devel \
 mesa-libGL-devel mesa-libEGL-devel mesa-libGLU-devel libtiff-devel libxml2-devel git git-lfs \
 libXcursor-devel libXrandr-devel giflib-devel pulseaudio-libs-devel libxkbfile-devel openssl-devel \
-llvm llvm-devel libcap-devel libbsd-devel libfuse-devel ffmpeg-devel vulkan-loader-devel \
+llvm llvm-devel libcap-devel libbsd-devel ffmpeg-devel vulkan-loader-devel \
 libxkbcommon-devel wayland-devel wayland-protocols-devel libXi-devel
 ```
 
 Please note that the 32-bit libraries are no longer available in RHEL 10, and as such you must disable the 32-bit libraries on that platform. See [Disabling 32-bit Libraries](#disabling-32-bit-libraries) for more details.
 
 **Fedora 45, RHEL 9, CentOS Stream 9, and AlmaLinux 9**
+
+On RHEL 9, CentOS Stream 9 and AlmaLinux 9, first enable the CRB and EPEL repositories as in the [EPEL guide](https://docs.fedoraproject.org/en-US/epel/getting-started/).
 
 ```bash
 sudo dnf install python3 make cmake clang bison dbus-devel flex glibc-devel.i686 fuse-devel \
