@@ -26,6 +26,17 @@ Darling [~]$ cp -r /Volumes/SomeApp/SomeApp.app /Applications/
 
 Some apps are distributed as archives instead of disk images. To install such an app, unpack the archive using the appropriate CLI tools and copy the `.app` to `/Applications`.
 
+### XIP archives
+
+Apple distributes Xcode as a `.xip` archive. Darling comes with an `unxip` command that unpacks one into the current directory:
+
+```bash
+Darling [~]$ cd /Applications
+Darling [/Applications]$ unxip ~/Downloads/Xcode_11.3.xip
+```
+
+`unxip` doesn't check the signature of the archive, so only use it on files you downloaded from Apple.
+
 ## Mac App Store
 
 Many apps are only available via Apple's Mac App Store. To install such an application in Darling, download the app from a real App Store (possibly running on another computer) and copy the `.app` over to Darling.
