@@ -91,7 +91,7 @@ Darling uses the first of these files that exists on your system: `FluidR3_GM.sf
 
 ### Scanners (optional)
 
-Programs that scan through TWAIN reach your scanner through your system's SANE library. Without it they still run but find no scanner. The same applies to Darling built from source; no development package is needed to build it.
+Programs that scan through TWAIN or Image Capture reach your scanner through your system's SANE library. Without it they still run but find no scanner. The same applies to Darling built from source; no development package is needed to build it.
 
 | Distribution | Install |
 |---|---|
