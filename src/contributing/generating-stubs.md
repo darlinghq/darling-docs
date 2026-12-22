@@ -55,7 +55,8 @@ Darling's source tree. If the framework is public, put it in `src/frameworks/`. 
 
 After you add in the folder, you will need to include it in the  build. In
 `src/frameworks/CMakeLists.txt` (or `src/private-frameworks/CMakeLists.txt` if the framework is private),
- add the following line: `add_subdirectory(MyNewFolder)`. Make sure you put it in alphabetical order.
+ add the following line: `add_subdirectory(MyNewFolder)`. The file has a block for each component, such as
+`if (COMPONENT_gui_stubs)`. Put the line in the block of the component that the framework belongs to, in alphabetical order.
 
 To generate the SDK headers, make sure that you set `REGENERATE_SDK` to `ON` when you run the `cmake` command (ex: `cmake .. -DREGENERATE_SDK=ON`).
 
@@ -66,7 +67,7 @@ See [Contributing](index.md) for how to submit a pull request. [This
 pull request](https://github.com/darlinghq/darling/pull/1199/files)
 is an example of a stub for a framework that was added to Darling using the
 process described in this article. Most notable is what it does to
-`src/CMakeLists.txt`.
+`src/frameworks/CMakeLists.txt`.
 
 # Known issues
 

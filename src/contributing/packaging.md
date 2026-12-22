@@ -2,13 +2,13 @@
 **NOTE:** This is not extensively tested, and may break
 
 ## Debian
-To package Darling for Debian-based systems, we provide the `tools/debian/makedeb` script.
+To package Darling for Debian-based systems, we provide the `tools/debian/make-deb` script.
 
 All output files are stored in the parent directory of the source root because of a technical limitation of `debuild`.
 
 ### Install Dependencies
 ```bash
-sudo apt install devscripts equivs dpkg-dev debhelper
+sudo apt install devscripts equivs dpkg-dev debhelper lsb-release
 ```
 
 ### Building Binary Packages
@@ -37,13 +37,13 @@ tools/debian/make-deb --dsc
 2. ``cd rpm``
 3. Build the docker image: ``docker-compose build rpm``
 3. Build the rpms: ``docker-compose run rpm`` (Can take over half an hour)
-4. Now you can run ``dnf install RPMS/x84_64/darling*.rpm``
+4. Now you can run ``dnf install $(ls RPMS/{x86_64,noarch}/darling*.rpm | grep -v 'darling-cli-devenv-0')``. This leaves out `darling-cli-devenv`, because it conflicts with the GUI packages.
 5. If using SELinux, run ``setsebool -P mmap_low_allowed 1`` to allow Darling low level access
 
 ### Build for other operating systems
-By default, the package will be built for Fedora 30. To build for a different OS, simply use:
+By default, the package will be built for Fedora 37. To build for a different OS, simply use:
 ```bash
-RPM_OS=fedora:31 docker-compose build rpm
+RPM_OS=fedora:45 docker-compose build rpm
 ```
 
 ### Future improvements
