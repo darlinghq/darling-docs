@@ -19,7 +19,7 @@ thread-local storage access as well.
 
 ## Wrapping native libpthread
 
-In Darling, libsystem_kernel uses libelfloader to handle certain `bsdthread*` system calls. libelfloader, in turn,
+In Darling, libsystem_kernel uses mldr's [ELF bridge](../calling-host-system-apis.md) to handle certain `bsdthread*` system calls. mldr, in turn,
 [uses](https://github.com/darlinghq/darling/blob/master/src/startup/mldr/elfcalls/threads.c)
 native libpthread to start a thread. Once native libpthread sets up the thread,
 the control is handed over to Apple's libpthread.

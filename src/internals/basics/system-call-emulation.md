@@ -21,7 +21,7 @@ Unlike other kernels, XNU has three distinct system call tables:
  2. **Mach system calls**, which use negative system call numbers. These are
     non-existent on Linux and are mostly implemented in darlingserver.
     These calls are built around [Mach ports](../macos-specifics/mach-ports.md).
- 3. **Machine dependent system calls**, invoked via `int 0x82`. There are only a
+ 3. **Machine dependent system calls**, invoked via `int 0x82` on i386. There are only a
     few of them and they are mainly related to [thread-local
     storage](../threading/thread-local-storage.md).
 
@@ -29,7 +29,7 @@ Unlike other kernels, XNU has three distinct system call tables:
 
 Darling emulates system calls by providing a modified
 `/usr/lib/system/libsystem_kernel.dylib` library, the source code of which is
-located in `src/kernel`. However, some parts of the emulation are located in
+in `darling/src/libsystem_kernel` of the `src/external/xnu` submodule (darling-xnu), with the emulation itself in its `emulation` directory. However, some parts of the emulation are located in
 Darling's userspace kernel server (a.k.a. darlingserver, located in `src/external/darlingserver`).
 
 This is why `libsystem_kernel.dylib` (and also `dyld`, which contains a static
@@ -160,7 +160,7 @@ However, we would still like to have many of these available in libsystem_kernel
 The result is that everything in [`simple.h`](https://github.com/darlinghq/darling-xnu/blob/main/darling/src/libsystem_kernel/emulation/include/common/simple.h) is available in libsystem_kernel.
 These are all designed to provide the necessary functionality from their libc counterparts. This means, for example,
 that most (but not all) format specifiers are supported by `__simple_printf`, mainly just because we don't need them all.
-Additionally, `__simple_kprintf` is libsystem_kernel-unique: it can be used to print to the Linux kernel log stream (using our LKM).
+Additionally, `__simple_kprintf` is libsystem_kernel-unique: it sends the text to darlingserver, which logs it at info level. The default log level leaves such messages out, so start the container with `DSERVER_LOG_LEVEL=info` to see them in `private/var/log/dserver.log` in the prefix.
 
 ### vchroot handling
 
@@ -177,7 +177,7 @@ Thankfully, there are two functions in libsystem_kernel that handle all the expa
 `vchroot_expand` expects a pointer to an argument structure (for legacy reasons; this used to be an LKM call). This structure contains 3 members.
 On input, `path` is a character buffer containing the path to expand. On output, it contains the expanded path.
 `flags` specifies flags for the call. Currently, there is only a single flag: `VCHROOT_FOLLOW` tells the function to return the expanded symlink target path if the input path refers to a symlink.
-`dfd` specifies a descriptor pointing to a directory to use as the base from which to resolve relative input paths. If it is set to `-100`, the process's current working directory.
+`dfd` specifies a descriptor pointing to a directory to use as the base from which to resolve relative input paths. If it is set to `-100`, the process's current working directory is used.
 `vchroot_expand` returns `0` on success or a Linux errno (remember to [translate this](#errno-translation) if returning it from a syscall!).
 
 `vchroot_unexpand` does the opposite of `vchroot_expand`: it takes a fully expanded Linux path, and returns the unexpanded prefix-relative path.
