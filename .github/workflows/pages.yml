@@ -9,9 +9,11 @@ on:
 permissions:
   contents: read
 
+# GitHub keeps one pending run per group, so pull requests need their own
+# groups or they cancel each other and a waiting deploy.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event.pull_request.number && format('pages-{0}', github.event.pull_request.number) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   MDBOOK_VERSION: v0.5.4
