@@ -159,6 +159,8 @@ The commands below are for x86-64. On arm64, leave out the 32-bit x86 packages: 
 
 Darling's own CI builds on Ubuntu 26.04, with the build dependencies in [`debian/control`](https://github.com/darlinghq/darling/blob/master/debian/control). The build skips some parts when their packages are missing, instead of failing. Examples are the Wayland backend (the Wayland and xkbcommon packages), SVG rendering (librsvg) and the Helvetica Neue replacement font (fontTools). The lists for Fedora, RHEL and its derivatives, openSUSE and Alpine don't include the last two.
 
+The [`jsc`, `webkit` and `all` components](#building-only-certain-components) also need Perl, Ruby with ERB, gperf and unifdef. On Debian and Ubuntu, install them with `sudo apt install perl ruby gperf unifdef`. The default build doesn't include these components.
+
 **Debian 12**
 
 ```bash
@@ -207,7 +209,8 @@ libfreetype6-dev git git-lfs libelf-dev libxml2-dev libegl1-mesa-dev libfontconf
 libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libavutil-dev libpulse-dev \
 libavformat-dev libavcodec-dev libswresample-dev libswscale-dev libdbus-1-dev libxkbfile-dev \
 libssl-dev libstdc++-15-dev libvulkan-dev llvm-dev libxi-dev libwayland-dev \
-libwayland-bin wayland-protocols libxkbcommon-dev librsvg2-dev python3-fonttools
+libwayland-bin wayland-protocols libxkbcommon-dev librsvg2-dev python3-fonttools \
+libcap-dev libcurl4-openssl-dev libedit-dev python3
 ```
 
 **Arch Linux & Manjaro:**
@@ -227,7 +230,7 @@ libxi wayland wayland-protocols librsvg python-fonttools
 If not done already, make sure to follow the [official guide for setting up RPM Fusion](https://rpmfusion.org/Configuration)
 
 ```bash
-sudo dnf install make cmake clang bison dbus-devel flex glibc-devel fuse-devel systemd-devel \
+sudo dnf install python3 make cmake clang bison dbus-devel flex glibc-devel fuse-devel systemd-devel \
 elfutils-libelf-devel cairo-devel freetype-devel libjpeg-turbo-devel fontconfig-devel libglvnd-devel \
 mesa-libGL-devel mesa-libEGL-devel mesa-libGLU-devel libtiff-devel libxml2-devel git git-lfs \
 libXcursor-devel libXrandr-devel giflib-devel pulseaudio-libs-devel libxkbfile-devel openssl-devel \
@@ -240,7 +243,7 @@ Please note that the 32-bit libraries are no longer available in RHEL 10, and as
 **Fedora 45, RHEL 9, CentOS Stream 9, and AlmaLinux 9**
 
 ```bash
-sudo dnf install make cmake clang bison dbus-devel flex glibc-devel.i686 fuse-devel \
+sudo dnf install python3 make cmake clang bison dbus-devel flex glibc-devel.i686 fuse-devel \
 systemd-devel elfutils-libelf-devel cairo-devel freetype-devel.{x86_64,i686} \
 libjpeg-turbo-devel.{x86_64,i686} fontconfig-devel.{x86_64,i686} libglvnd-devel.{x86_64,i686} \
 mesa-libGL-devel.{x86_64,i686} mesa-libEGL-devel.{x86_64,i686} mesa-libGLU-devel.{x86_64,i686} \
@@ -269,7 +272,7 @@ Install dependencies:
 
 
 ```bash
-sudo dnf install make cmake clang bison dbus-devel flex glibc-devel.i686 fuse-devel \
+sudo dnf install python3 make cmake clang bison dbus-devel flex glibc-devel.i686 fuse-devel \
 systemd-devel elfutils-libelf-devel cairo-devel freetype-devel.{x86_64,i686} \
 libjpeg-turbo-devel.{x86_64,i686} fontconfig-devel.{x86_64,i686} libglvnd-devel.{x86_64,i686} \
 mesa-libGL-devel.{x86_64,i686} mesa-libEGL-devel.{x86_64,i686} mesa-libGLU-devel.{x86_64,i686} \
@@ -286,7 +289,7 @@ libXi-devel
 You will need to build Darling with only the 64bit components. See **Build Options** for instructions.
 
 ```bash
-sudo zypper install make cmake-full clang bison flex glibc fuse-devel \
+sudo zypper install python3 make cmake-full clang bison flex glibc fuse-devel \
 libsystemd0 libelf1 cairo-devel libfreetype6 libjpeg-turbo libfontconfig1 libglvnd \
 Mesa-libGL-devel Mesa-libEGL-devel libGLU1 libxml2-tools libbsd-devel git git-lfs \
 libXcursor-devel giflib-devel ffmpeg-8 ffmpeg-8-libavcodec-devel \
