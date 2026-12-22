@@ -59,7 +59,7 @@ While x86 offers a total of six segment registers, only two of them (FS and GS)
 can be used for TLS (the others being CS, DS, ES and SS). This effectively
 limits the number of facilities managing TLS areas in a single process to two.
 One of them is typically used by the platform's native libc, whilst the other
-one is typically used by foreign libc's (courtesy of Darling and Wine).
+one is typically used by foreign libc's.
 
 The following table explains which registers are used by whom:
 
@@ -67,9 +67,14 @@ The following table explains which registers are used by whom:
 | ------                      | -------------------- | ---------------------- | 
 | Linux libc                  | GS                   | FS                     | 
 | Apple's libSystem           | GS                   | GS                     | 
-| Apple's libSystem (Darling) | FS                   | GS                     | 
+| Apple's libSystem (Darling) | GS                   | GS                     | 
 
-This is also why Wine for macOS can never run under Darling: it would always
-overwrite either the register used by Linux libc or Darling's libSystem.
+On Darling, an i386 program runs inside the 64-bit `mldr` process, whose Linux
+libc uses FS, so the two do not conflict.
+
+arm64 has no segment registers, and its one user thread pointer register is
+already used by Linux libc. There Darling finds the thread-local storage of
+Apple's libSystem through a thread-local slot that mldr provides, with a lookup
+table as the fallback.
 
 

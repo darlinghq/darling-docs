@@ -282,7 +282,7 @@ inherited:
 In addition to using the `*_self()` traps and other methods mentioned above, you
 can get all these ports by calling `task_get_special_port()`, passing in the
 task port (for the caller task or any other task) and an identifier of the port
-(TASK_BOOTSTRAP_PORT` and so on). There also exist wrapper macros
+(`TASK_BOOTSTRAP_PORT` and so on). There also exist wrapper macros
 (`task_get_bootstrap_port()` and so on) that pass the right identifier
 automatically.
 
@@ -316,8 +316,9 @@ As a Darwin extension, there are `pid_for_task()`, `task_for_pid()`, and
 `task_name_for_pid()` syscalls that allow converting between Mach task ports and
 Unix PIDs. Since they essentially circumvent the capability model (PIDs are just
 integers in the global namespace), they are crippled on iOS/macOS with UID
-checks, entitlements, SIP, etc. limiting their use. On Darling, they are
-unrestricted.
+checks, entitlements, SIP, etc. limiting their use. On Darling,
+`task_for_pid()` gives out no control port for pid 0. Other restrictions apply
+only when the `CodeSigningPolicy` setting is `enforce`. It is `off` by default.
 
 Similarly to task ports, threads have their corresponding **thread ports**,
 obtainable with `mach_thread_self()` and interposable with
@@ -662,7 +663,8 @@ passing whitelisted types (to prevent certain kinds of attacks).
 
 Apple's XPC is not open source. On Darling, the low-level XPC implementation
 ([libxpc](https://github.com/darlinghq/darling-libxpc)) is based on NextBSD
-libxpc. The high-level Cocoa APIs are not yet implemented.
+libxpc. Foundation implements the high-level Cocoa
+classes (`NSXPCConnection`, `NSXPCInterface` and the coding they use).
 
 ## Useful resources
 

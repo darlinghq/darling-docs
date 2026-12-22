@@ -10,8 +10,8 @@ itself with the server. On the server side, a new thread/process is created and 
 for the thread/process.
 
 Before a thread exits, it informs the server that it's checking-out and the server performs some cleanup of the info it had on the thread.
-With a process exiting, however, the server is instead notified by the system via a `procfd` that the server opens for the process when it
-registers a new process. When the server is informed that a process has died, it cleans up any server-side threads that the process might
+With a process exiting, however, the server is instead notified by the system via a descriptor that it holds for the process: a pipe that the
+process passes when it checks in, or else a Linux pidfd. When the server is informed that a process has died, it cleans up any server-side threads that the process might
 still have registered; this can happen, for example, when the program is killed by a signal and doesn't have a chance to inform the server
 that its threads are dying.
 
@@ -22,16 +22,14 @@ existing socket with a new one so it can have its own separate connection
 to the server instead of inheriting its parents connection; in doing so, it
 has to check-in with the server again, so darlingserver can find out that way.
 
-Detecting `exec`s is a little more complicated. When a client is going to
-perform an `exec`, it opens a close-on-exec pipe and gives it to the
-server so that it can wait for an event on this pipe. If the client successfully
-performs the `exec`, the pipe is automatically closed by Linux and the server
-will receive a hang-up event on the pipe. When it sees that the pipe is empty,
-it knows that the `exec` succeeded and the process has been replaced. However,
-if the `exec` fails, the pipe is not automatically closed by Linux. Instead,
-the client writes a single byte into the pipe and then closes it. When the
-server receives the hang-up event and sees the pipe is not empty, it knows the
-`exec` failed and the process has not been replaced.
+Detecting `exec`s is a little more complicated. Before a client performs an
+`exec`, it checks out and gives the server a close-on-exec pipe, and the server
+records that an `exec` is pending. If the `exec` succeeds, the new image checks
+in from its main thread, and that check-in completes the pending `exec`. If the
+`exec` fails, the client writes a byte into the pipe and closes it, and the
+server, seeing the hang-up with data in the pipe, forgets the pending `exec`. A
+Linux program never checks in, so for an `exec` of one, a hang-up on an empty
+pipe tells the server that the process is gone.
 
 ## Reading From and Writing To Process Memory
 

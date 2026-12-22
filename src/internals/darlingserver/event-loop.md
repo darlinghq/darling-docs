@@ -19,9 +19,10 @@ info.
 
 ## Process Deaths
 
-When a process is registered with the server, darlingserver opens a `procfd` for
-the process and adds it to its epoll context. Linux marks the `procfd` as
-readable once the target process dies.
+When a process is registered with the server, darlingserver adds a descriptor for
+the process to its epoll context: the lifetime pipe that the process passed when
+it checked in, or else a pidfd. Linux reports an event on it once the process
+dies.
 
 ## Monitors
 

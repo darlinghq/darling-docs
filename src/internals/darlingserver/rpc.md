@@ -4,6 +4,7 @@ A key component of darlingserver is remote procedure calls, or RPC, between the 
 
 darlingserver RPC is implemented with Unix datagram sockets. Each managed thread has its own socket to communicate with the server.
 This is done so that each thread has its own address and can communicate independently with the server.
+There is also a shared-memory ring lane, off by default, which `DSERVER_RPC_RING=1` or `2` turns on.
 
 An alternative implementation would be to use Unix seq-packet sockets, which would simplify some aspects of process and thread lifetime
 management. However, with seq-packet sockets, the server needs to open a separate descriptor for each connection, whereas it only needs one
@@ -81,8 +82,8 @@ don't require the server to wait or sleep (locks notwithstanding). However, some
 to wait uninterruptibly. For those calls, the `ALLOW_INTERRUPTIONS` flag in the RPC wrapper generator script indicates that, if any syscalls
 return `EINTR` (e.g. `sendmsg` and `recvmsg`), the call should be aborted and `-EINTR` should be returned.
 
-Another interrupt-related thing that the RPC wrappers handle is out-of-order replies. However, the handling of this is only enabled for a specific
-pair of calls (`interrupt_enter` and `interrupt_exit`). See [Interrupts](./interrupts.md) for more information.
+Another interrupt-related thing that the RPC wrappers handle is out-of-order replies. However, the handling of this is only enabled for one call
+(`interrupt_enter`). See [Interrupts](./interrupts.md) for more information.
 
 ## Server Side
 

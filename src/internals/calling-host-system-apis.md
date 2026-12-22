@@ -18,7 +18,7 @@ complete with dynamic library loading and pthread functionality (which is necess
 [Darling's threading implementation](threading/thread-implementation.md)).
 How does mldr allow the Mach-O world to use this stuff? As part of loading a Mach-O binary,
 mldr populates a structure with the addresses of ELF functions we want to use.
-After populating this structure ([`struct elf_calls`](https://github.com/darlinghq/darling/blob/master/src/startup/mldr/elfcalls/elfcalls.h#L17)),
+After populating this structure ([`struct elf_calls`](https://github.com/darlinghq/darling/blob/master/src/startup/mldr/elfcalls/elfcalls.h)),
 it passes it to the Mach-O binary as part of the special `applep` environment array.
 Mach-O code can then call those functions at any time using the function pointers stored in the structure.
 
@@ -35,26 +35,25 @@ which are functions that return the address of the symbol they represent.
 `dyld` calls them and provides the result as symbol address to whoever needs
 the symbol.
 
-Therefore, `wrapgen` produces C files such as this:
+Therefore, `wrapgen` produces C files such as this (simplified, x86 version):
 
-```c	
+```c
 #include <elfcalls.h>
 extern struct elf_calls* _elfcalls;
 
 static void* lib_handle;
-__attribute__((constructor)) static void initializer() {
-    lib_handle = _elfcalls->dlopen_fatal("libasound.so.2");
-}
-
-__attribute__((destructor)) static void destructor() {
-    _elfcalls->dlclose_fatal(lib_handle);
-}
+static void open_library(void); /* opens libasound.so.2 once, thread-safely */
 
 void* snd_pcm_open() {
     __asm__(".symbol_resolver _snd_pcm_open");
+    open_library();
     return _elfcalls->dlsym_fatal(lib_handle, "snd_pcm_open");
 }
 ```
+
+The host library is opened when one of its symbols is first needed, and is never
+closed. On arm64 and PowerPC, each symbol is a small trampoline that does the
+lookup on the first call.
 
 The C file is then compiled into a Mach-O library, which transparently wraps an
 ELF library on the host system.
@@ -79,3 +78,8 @@ target_link_libraries(pcm_min system asound)
 The `wrap_elf()` call creates a Mach-O library of given name, wrapping an ELF
 library of given name, and installs it into `/usr/lib/native` inside the
 prefix.
+
+A missing host library is fatal when the wrapper first needs it. For a library
+that may be absent, use `wrap_elf(name elfname OPTIONAL <function>)`: the wrapper
+then also exports `int <function>(void)`, which says whether the library could be
+loaded, and callers check it before they use the library.
