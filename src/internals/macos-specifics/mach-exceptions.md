@@ -24,7 +24,7 @@ The debugger then has to call `ptrace(PT_THUPDATE)` to set the unix signal numbe
 Debugging support in Darling makes use of what we call "cooperative debugging".
 It means the code in the debuggee is aware it's being debugged and actively
 assists the process. In Darling, this role is taken on mainly by
-[sigexc.c](https://github.com/darlinghq/darling/blob/master/src/kernel/emulation/linux/signal/sigexc.c)
+[sigexc.c](https://github.com/darlinghq/darling-xnu/blob/main/darling/src/libsystem_kernel/emulation/src/linux_premigration/signal/sigexc.c)
 in `libsystem_kernel.dylib`, so no application modifications are necessary.
 
 MacOS debuggers use a combination of BSD-like and Mach APIs to control and

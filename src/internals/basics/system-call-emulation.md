@@ -97,7 +97,7 @@ long sys_chroot(const char* path) {
 ```
 
 In addition, to avoid dependence on external headers, libsystem_kernel includes copies of Linux headers defining syscall numbers. All of these syscall numbers
-are prefixed with `__NR_`. The syscall numbers, as well as availability, depends on the architecture. See [this directory](https://github.com/darlinghq/darling/tree/master/src/kernel/emulation/linux/linux-syscalls) for the header we include.
+are prefixed with `__NR_`. The syscall numbers, as well as availability, depends on the architecture. See [this directory](https://github.com/darlinghq/darling-xnu/tree/main/darling/src/libsystem_kernel/emulation/include/linux_premigration/linux-syscalls) for the header we include.
 
 ### Making darlingserver calls
 
@@ -157,7 +157,7 @@ Libc provides some incredibly useful functions that we simply cannot use in libs
 due the fact that libsystem_kernel can't have any external dependencies.
 However, we would still like to have many of these available in libsystem_kernel. Solution? Implement our own simple versions of these functions.
 
-The result is that everything in [`simple.h`](https://github.com/darlinghq/darling/blob/master/src/kernel/emulation/linux/simple.h) is available in libsystem_kernel.
+The result is that everything in [`simple.h`](https://github.com/darlinghq/darling-xnu/blob/main/darling/src/libsystem_kernel/emulation/include/common/simple.h) is available in libsystem_kernel.
 These are all designed to provide the necessary functionality from their libc counterparts. This means, for example,
 that most (but not all) format specifiers are supported by `__simple_printf`, mainly just because we don't need them all.
 Additionally, `__simple_kprintf` is libsystem_kernel-unique: it sends the text to darlingserver, which logs it at info level. The default log level leaves such messages out, so start the container with `DSERVER_LOG_LEVEL=info` to see them in `private/var/log/dserver.log` in the prefix.

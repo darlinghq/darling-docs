@@ -7,7 +7,7 @@ how it works inside is described on the pages linked below.
   [Installing software](../installing-software.md) for getting them into the prefix, and [Darling shell](../darling-shell.md)
   for starting them.
 - **macOS programs for another CPU** run through emulation: x86_64 and i386 programs on aarch64 hosts, i386 programs on
-  x86_64 hosts, and 32-bit PowerPC Mac OS X programs on x86_64 hosts. See [CPU emulation](../cpu-emulation/README.md) and,
+  x86_64 hosts, and 32-bit PowerPC Mac OS X programs on x86_64 hosts. See [CPU emulation](../cpu-emulation/index.md) and,
   for architectures Darling does not emulate itself, [Other architectures with an external emulator](../external-emulators.md).
 - **Classic Mac OS programs**, 68K applications and PowerPC (CFM) applications from before Mac OS X, run on Darling's own
   classic Toolbox. See [Classic Mac OS software](classic.md).

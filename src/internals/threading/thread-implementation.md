@@ -7,7 +7,7 @@ under Darling therefore use the same exact threading library as on macOS.
 
 Apple's libpthread manages threads through a collection of `bsdthread*` system
 calls, which are [implemented by
-Darling](https://github.com/darlinghq/darling/tree/master/src/kernel/emulation/linux/bsdthread).
+Darling](https://github.com/darlinghq/darling-xnu/tree/main/darling/src/libsystem_kernel/emulation/src/xnu_syscall/bsd/impl/bsdthread).
 This way Apple's libpthread could operate absolutely independently on Linux.
 
 However, there is a huge catch. Darling could set up threads on its own and
@@ -20,7 +20,7 @@ thread-local storage access as well.
 ## Wrapping native libpthread
 
 In Darling, libsystem_kernel uses mldr's [ELF bridge](../calling-host-system-apis.md) to handle certain `bsdthread*` system calls. mldr, in turn,
-[uses](https://github.com/darlinghq/darling/blob/master/src/libelfloader/native/threads.c)
+[uses](https://github.com/darlinghq/darling/blob/master/src/startup/mldr/elfcalls/threads.c)
 native libpthread to start a thread. Once native libpthread sets up the thread,
 the control is handed over to Apple's libpthread.
 
