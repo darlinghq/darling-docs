@@ -89,6 +89,18 @@ Darling's software synthesizer (the Mac OS X `DLSSynth` music device, which prog
 
 Darling uses the first of these files that exists on your system: `FluidR3_GM.sf2` or `default.sf2` in `/usr/share/soundfonts`, `FluidR3_GM.sf2` or `default-GM.sf2` in `/usr/share/sounds/sf2`, `/usr/share/soundfonts/freepats-general-midi.sf2` (Arch Linux package `freepats-general-midi`) and `/usr/share/sounds/sf2/TimGM6mb.sf2`. A program can also load a SoundFont 2 or DLS file of its own.
 
+### Scanners (optional)
+
+Programs that scan through TWAIN reach your scanner through your system's SANE library. Without it they still run but find no scanner. The same applies to Darling built from source; no development package is needed to build it.
+
+| Distribution | Install |
+|---|---|
+| Ubuntu, Debian | `sudo apt install libsane1` |
+| Arch Linux | `sudo pacman -S --needed sane` |
+| Fedora | `sudo dnf install sane-backends-libs` |
+
+Which scanners work is up to SANE: if `scanimage -L` (from the `sane-utils`, `sane` or `sane-backends` package) does not list yours on the host, Darling does not see it either.
+
 ### Download
 
 Nightly builds are listed at [downloads.darlinghq.org](https://downloads.darlinghq.org/#/nightly/), in one folder per day (`YYYYMMDD`). Builds are kept for 7 days. Open a folder and download two archives:
