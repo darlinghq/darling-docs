@@ -215,15 +215,18 @@ libcap-dev libcurl4-openssl-dev libedit-dev python3
 
 **Arch Linux & Manjaro:**
 
-`lib32-vulkan-icd-loader` is in the [multilib](https://wiki.archlinux.org/title/Official_repositories#multilib) repository, so enable that first. Then install the dependencies:
+The `lib32-` packages come from the [multilib](https://wiki.archlinux.org/title/Official_repositories#multilib) repository; enable it in `/etc/pacman.conf` first. Then install the dependencies:
 
 ```bash
 sudo pacman -S --needed make cmake clang flex bison icu fuse gcc-multilib \
 lib32-gcc-libs pkg-config fontconfig cairo libtiff mesa glu llvm libbsd libxkbfile \
 libxcursor libxext libxkbcommon libxrandr ffmpeg git git-lfs \
 vulkan-headers vulkan-icd-loader lib32-vulkan-icd-loader \
-libxi wayland wayland-protocols librsvg python-fonttools
+python python-yaml libxi wayland wayland-protocols fmt librsvg python-fonttools
 ```
+
+Without `wayland-protocols` the Wayland backend is silently left out of the build. `fmt` is needed when building with PowerPC support (`DARLING_PPC`).
+`python-fonttools` is optional: without it the HelveticaNeue font is not built.
 
 **RHEL 10**
 
