@@ -62,7 +62,7 @@ it exists mainly for duct-taped XNU code to use and to own all the kernel microt
 ## Microthreading
 
 A major component of darlingserver is microthreading. This consists of executing multiple threads using cooperative scheduling within one or more
-Linux worker threads. As described in the [section intro](./README.md), this approach was chosen because it conserves resources. Currently, due to bugs
+Linux worker threads. As described in the [section intro](index.md), this approach was chosen because it conserves resources. Currently, due to bugs
 in the multithreaded implementation, only a single worker thread is used.
 
 Microthreads use `setcontext`, `makecontext`, and `getcontext` to perform cooperative multitasking. Whenever a microthread needs to wait for something,

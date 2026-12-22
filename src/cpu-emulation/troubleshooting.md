@@ -5,7 +5,7 @@ The messages below come mostly from `mldr`, the loader, and are printed on the s
 ## Choosing and finding the code to run
 
 **`No supported architecture found in fat binary.`**
-A universal file has no slice that the host runs, that an in-process backend of this build runs, or that an external emulator is configured for. Check which architectures the file has (`lipo -info`) against the [table](README.md#which-route-is-used), and the build's `DARLING_EMU_GUESTS`.
+A universal file has no slice that the host runs, that an in-process backend of this build runs, or that an external emulator is configured for. Check which architectures the file has (`lipo -info`) against the [table](index.md#which-route-is-used), and the build's `DARLING_EMU_GUESTS`.
 
 **`Unsupported 64-bit Mach-O cputype: 0x...` and `Unsupported 32-bit Mach-O cputype: 0x...`**
 A thin file of an architecture this `mldr` cannot run (for example arm64 on an x86_64 host with no external emulator, or ppc64, `0x1000012`). A thin 32-bit ppc file in a build without PowerPC support is reported by the message below instead.
@@ -106,7 +106,7 @@ mldr: PowerPC thread 3 (host thread 82) runs guest code
   #1  0x00001b34  program`spinner+0x14
 ```
 
-`pc`, `lr`, `ctr`, the condition and exception registers and `r0` to `r31` are the thread's; `#0`, `#1`, ... are the return addresses saved in the frames of the back chain (the stack pointer is `r1`). An address is named by the Mach-O image that holds it and its nearest symbol (`image`symbol+offset`; an image without symbols gives `image+offset`), or, for a PEF fragment, by its section (`PEF fragment 1 section 0 (code)+0x1a0`, with the offset in the section; use `pefcheck` or the fragment's map to name the routine). The header line says where the thread is: `runs guest code`, or, if it is inside `mldr` for a call that does not return, `is in mldr, in system call 0x<number>` (the i386 Linux number) or `is in the host library function <name>`. A thread that cannot be reached in half a second is reported as `did not reach a safe point`.
+`pc`, `lr`, `ctr`, the condition and exception registers and `r0` to `r31` are the thread's; `#0`, `#1`, ... are the return addresses saved in the frames of the back chain (the stack pointer is `r1`). An address is named by the Mach-O image that holds it and its nearest symbol (``image`symbol+offset``; an image without symbols gives `image+offset`), or, for a PEF fragment, by its section (`PEF fragment 1 section 0 (code)+0x1a0`, with the offset in the section; use `pefcheck` or the fragment's map to name the routine). The header line says where the thread is: `runs guest code`, or, if it is inside `mldr` for a call that does not return, `is in mldr, in system call 0x<number>` (the i386 Linux number) or `is in the host library function <name>`. A thread that cannot be reached in half a second is reported as `did not reach a safe point`.
 
 The dump works on all three cores (`interpreter`, `cached`, `jit`): a thread that runs guest code gives its registers at its next safe point, the same one at which the program's own signal handlers run, and the dump itself uses a signal that no program can name (a Darwin program has only its own 31 signals) so that `SIGQUIT`, `SIGUSR1` and the rest stay the program's.
 
@@ -124,11 +124,8 @@ The emulator file is missing or not executable.
 
 ## Classic 68k applications
 
-**`LaunchCFMApp: <path>: 68k run loop not built yet (task L5b)`**, exit status 69
-Not an error in your setup: the 68k run loop is not there yet. See [Classic Mac OS 68k code](m68k.md#what-a-launch-does-today).
-
 **`CFM-68K fragments are not supported (no 68K emulator)`**
-Same cause, for CFM-68K applications.
+The file's data fork is a CFM-68K (PEF) container. The launcher does not run these, whether or not the 68k engine is built. See [How a 68k application is started](m68k.md#how-a-68k-application-is-started).
 
 **`DARLING_M68K_MODEL="..." is not a CPU model: use 68000, 68010, 68020, 68030 or 68040`**
 The value of the variable is not one of the five.

@@ -1,6 +1,6 @@
 # Duct-Taped Code
 
-As described in the [section intro](./README.md), darlingserver uses XNU code
+As described in the [section intro](index.md), darlingserver uses XNU code
 to implement much of the functionality needed for server calls. However, because
 this code is kernel code and uses code from several other kernel subsystems that
 we can't include in darlingserver, we have to implement some support code that
