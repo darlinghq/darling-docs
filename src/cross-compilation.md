@@ -78,9 +78,8 @@ Linux-side executables will fail to link with errors such as:
 libcrypto.so: error adding symbols: file in wrong format
 ```
 
-When `CMAKE_SYSTEM_PROCESSOR` is an arm64 name, the build enables
-`TARGET_ARM64` and disables the x86 and i386 target slices automatically. The
-32-bit build is not attempted.
+When `CMAKE_SYSTEM_PROCESSOR` is an arm64 name, `DARLING_ARCHS` defaults to
+`arm64`, so the x86_64 and i386 slices are not built.
 
 ## Building and installing
 
