@@ -8,14 +8,14 @@ primary way to use Darling and interact with it is via the Darling shell.
 To get a shell inside the [container](internals/basics/containerization.md),
 just run `darling shell` as a regular user. Behind the scenes, this command will
 start the container or connect to an already-running one and spawn a shell
-inside. It will also automatically load the kernel module and initialize the
-[prefix](darling-prefix.md) contents if needed.
+inside. It will also initialize the [prefix](darling-prefix.md) contents if
+needed.
 
 Inside, you'll find an emulated macOS-like environment. macOS is Unix-like, so
 most familiar commands will work. For example, it may be interesting to run `ls
 -l /`, `uname` and `sw_vers` to explore the emulated system. Darling bundles
 many of the command-line tools macOS ships — of the same ancient versions. The
-shell itself is Bash version 3.2.
+shell itself is zsh, and Bash 3.2 is there too: run `bash` to start it.
 
 The filesystem layout inside the container is similar to that of macOS,
 including the top-level `/Applications`, `/Users` and `/System` directories. The
@@ -54,7 +54,8 @@ system calls return 0, but grants you no extra privileges.
 
 ## Examples
 
-* `darling shell`: Opens a Bash prompt.
-* `darling shell /usr/local/bin/someapp arg`: Execute `/usr/local/bin/someapp` with an argument. Note that the path is evaluated inside the [Darling Prefix](darling-prefix.md). The command is started through the shell (uses `sh -c`).
-* `darling ~/.darling/usr/local/bin/someapp arg`: Equivalent of the previous example (which doesn't make use of the shell), assuming that the prefix is `~/.darling`.
+* `darling shell`: Opens a shell prompt.
+* `darling shell /usr/local/bin/someapp arg`: Execute `/usr/local/bin/someapp` with an argument. Note that the path is evaluated inside the [Darling Prefix](darling-prefix.md). The command is started through a shell, but each argument is quoted, so pipes and other shell syntax need `darling shell sh -c '...'`.
+* `darling ~/.darling/usr/local/bin/someapp arg`: Equivalent of the previous example, assuming that the prefix is `~/.darling`. Here the path is evaluated on your Linux system.
+* `darling exec ~/.darling/usr/local/bin/someapp arg`: The same as the previous example, but the program is started directly, without a shell.
 

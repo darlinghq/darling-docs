@@ -154,14 +154,19 @@ schema; removing or renaming one does.
 | `DARLING_ROOTLESS` | run in a user namespace of your own (no setuid needed) |
 | `DARLING_NONROOT` | run without namespaces at all; the prefix is a copy of the system image |
 | `DARLING_NOOVERLAYFS` | `1` copies the image instead of overlaying it, `0` forces the overlay |
-| `DSERVER_LOG_LEVEL`, `DSERVER_LOG_STDERR` | darlingserver's logging, to the prefix's log or to stderr |
+| `DSERVER_LOG_LEVEL` | how much darlingserver writes to its log in the prefix |
 
-A launcher also has to think about the session: the guest gets the host's display
-(`DISPLAY`, `WAYLAND_DISPLAY`, `XAUTHORITY`), its `XDG_RUNTIME_DIR`, its D-Bus session bus
-(`DBUS_SESSION_BUS_ADDRESS`), its PulseAudio server (`PULSE_SERVER`, `PULSE_RUNTIME_PATH`,
-`PULSE_COOKIE`) and its Kerberos configuration (`KRB5_CONFIG`), and nothing else of the host's
-environment — `LD_LIBRARY_PATH` and `LD_PRELOAD` are deliberately not passed on, because they name the
-host's own ELF libraries.
+A program started with `darling <path>`, `darling shell` or `darling exec` gets the launcher's
+environment. The exceptions are `PATH`, `HOME` and `TMPDIR`, which are set to the guest's own values,
+and `LD_LIBRARY_PATH` and `LD_PRELOAD`, which are not passed on because they name the host's own ELF
+libraries. Remove anything the guest shouldn't see, such as access tokens, before starting it.
+
+The container itself is different when the launcher is installed setuid root. `launchd` and the programs
+it starts, which include the applications started with `darling open`, only get a fixed list of variables:
+the host's display (`DISPLAY`, `WAYLAND_DISPLAY`, `XAUTHORITY`), its `XDG_RUNTIME_DIR`, its D-Bus session
+bus (`DBUS_SESSION_BUS_ADDRESS`), its PulseAudio server (`PULSE_SERVER`, `PULSE_RUNTIME_PATH`,
+`PULSE_COOKIE`), its Kerberos configuration (`KRB5_CONFIG`), the choice of Vulkan
+drivers (`VK_DRIVER_FILES` and similar) and a few of Darling's own settings.
 
 The mode is decided from what the launcher has, not from what it wants:
 
@@ -212,7 +217,7 @@ the rootless mode, which is what a launcher that cannot install files as root sh
 ## A recipe
 
 ```bash
-# The prefix must be exported, not just set for one command (see "Darling prefix").
+# Exported, so that every command below uses this prefix.
 export DPREFIX=$HOME/Games/darling
 
 if ! darling prefix detect "$DPREFIX" > /dev/null; then
@@ -226,7 +231,7 @@ identifier=$(darling-appinfo --json "$app" |
     python3 -c 'import json, sys; print(json.load(sys.stdin)["apps"][0]["identifier"])')
 darling-appinfo --icon-out "$HOME/.local/share/icons/$identifier.png" "$app"
 
-darling exec "/Volumes/Games/Chess.app/Contents/MacOS/Chess"
+darling exec "$app/Contents/MacOS/Chess"               # a host path, like for "darling <path>"
 
 # When the launcher is done with the prefix:
 darling shutdown
@@ -242,7 +247,7 @@ The `appinfo` calls are the launcher's bookkeeping: what to list, what to start,
 | `WINEPREFIX` | `DPREFIX` (or `DARLING_PROFILE` for a named prefix) |
 | `wineboot -i` / `-u` | `darling prefix create` / `darling prefix update` |
 | `wineserver -k` | `darling shutdown` |
-| `wine <exe>` | `darling exec <path>` (`darling <path>` does the same) |
+| `wine <exe>` | `darling exec <path>` (`darling <path>` does the same through a shell) |
 | `wine start /unix <file>` | `darling open <file>` |
 | a drive letter from `dosdevices/` | a mapping from `darpath --map` (`/Volumes/<name>`) |
 | `system.reg`, `drive_c` mark a prefix | `.darling-prefix`, or the directories every prefix has |
