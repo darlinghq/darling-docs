@@ -143,7 +143,7 @@ Also remove the `PATH` line you added. This keeps your Darling prefix: to remove
 
 If you have installed a nightly build, [uninstall it](#uninstall-a-nightly-build) first.
 
-You must be running a 64-bit x86 Linux distribution. Darling cannot be used on a 32-bit x86 system, not even to run 32-bit applications.
+You must be running a 64-bit Linux distribution, on x86 (x86-64) or arm64 (AArch64). Darling cannot be used on a 32-bit x86 system, not even to run 32-bit applications.
 
 ### Dependencies
 
@@ -153,17 +153,11 @@ A minimum of 4 GB of RAM is also required for building. Using swap space may hel
 
 Linux 5.0 or higher is required. While the Darling team has accepted contributions for WSL1 support, we do not provide any support for running Darling on WSL1 - use it at your own risk.
 
-A CPU with the SSE3 instruction set is required. All modern CPUs support SSE3.
+On x86-64, a CPU with the SSE3 instruction set is required. All modern CPUs support SSE3.
 
-**Debian 11**
+The commands below are for x86-64. On arm64, leave out the 32-bit x86 packages: `libc6-dev-i386` and `gcc-multilib` on Debian and Ubuntu, the `lib32-*` ones on Arch Linux, and on Fedora the `i686` ones and the `x86_64` suffixes. On Arch Linux also leave out `gcc-multilib`, and on Fedora install `glibc-devel` instead of `glibc-devel.i686`.
 
-```bash
-sudo apt install cmake clang-6.0 bison flex xz-utils libfuse-dev libudev-dev pkg-config \
-libc6-dev-i386 libcap2-bin git git-lfs libglu1-mesa-dev libcairo2-dev \
-libgl1-mesa-dev libtiff5-dev libfreetype6-dev libxml2-dev libegl1-mesa-dev libfontconfig1-dev \
-libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libpulse-dev libavformat-dev libavcodec-dev \
-libswresample-dev libdbus-1-dev libxkbfile-dev libssl-dev llvm-dev libvulkan-dev
-```
+Darling's own CI builds on Ubuntu 26.04, with the build dependencies in [`debian/control`](https://github.com/darlinghq/darling/blob/master/debian/control). The build skips some parts when their packages are missing, instead of failing. Examples are the Wayland backend (the Wayland and xkbcommon packages), SVG rendering (librsvg) and the Helvetica Neue replacement font (fontTools). The lists for Fedora, RHEL and its derivatives, openSUSE and Alpine don't include the last two.
 
 **Debian 12**
 
@@ -172,7 +166,9 @@ sudo apt install cmake clang bison flex xz-utils libfuse-dev libudev-dev pkg-con
 libc6-dev-i386 libcap2-bin git git-lfs libglu1-mesa-dev libcairo2-dev \
 libgl1-mesa-dev libtiff5-dev libfreetype6-dev libxml2-dev libegl1-mesa-dev libfontconfig1-dev \
 libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libpulse-dev libavformat-dev libavcodec-dev \
-libswresample-dev libdbus-1-dev libxkbfile-dev libssl-dev llvm-dev libvulkan-dev
+libswresample-dev libswscale-dev libdbus-1-dev libxkbfile-dev libssl-dev llvm-dev libvulkan-dev \
+libxi-dev libwayland-dev libwayland-bin wayland-protocols libxkbcommon-dev \
+librsvg2-dev python3-fonttools
 ```
 
 **Debian 13**
@@ -182,51 +178,48 @@ sudo apt install cmake clang bison flex xz-utils libfuse-dev libudev-dev pkg-con
 libc6-dev-i386 libcap2-bin git git-lfs libglu1-mesa-dev libcairo2-dev \
 libgl1-mesa-dev libtiff5-dev libfreetype6-dev libxml2-dev libegl1-mesa-dev libfontconfig1-dev \
 libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libpulse-dev libavformat-dev libavcodec-dev \
-libswresample-dev libdbus-1-dev libxkbfile-dev libssl-dev llvm-dev libvulkan-dev \
-libcurl4-openssl-dev libedit-dev
+libswresample-dev libswscale-dev libdbus-1-dev libxkbfile-dev libssl-dev llvm-dev libvulkan-dev \
+libcurl4-openssl-dev libedit-dev libxi-dev libwayland-dev libwayland-bin \
+wayland-protocols libxkbcommon-dev librsvg2-dev python3-fonttools
 ```
 
-**Debian Testing**
+**Debian testing**
 
-```bash
-sudo apt install cmake clang bison flex xz-utils libfuse-dev libudev-dev pkg-config \
-libc6-dev-i386 libcap2-bin git git-lfs libglu1-mesa-dev libcairo2-dev \
-libgl1-mesa-dev libtiff5-dev libfreetype6-dev libxml2-dev libegl1-mesa-dev libfontconfig1-dev \
-libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libpulse-dev libavformat-dev libavcodec-dev \
-libswresample-dev libdbus-1-dev libxkbfile-dev libssl-dev llvm-dev libvulkan-dev \
-libcurl4-openssl-dev libedit-dev
-```
+Building from source doesn't work on Debian testing at the moment. Darling needs the FUSE 2 development files (`libfuse-dev`), and Debian testing only has FUSE 3.
 
 **Ubuntu 24.04:**
 
 ```bash
 sudo apt install cmake automake clang-15 bison flex libfuse-dev libudev-dev pkg-config libc6-dev-i386 \
-gcc-multilib libcairo2-dev libgl1-mesa-dev curl libglu1-mesa-dev libtiff5-dev \
+libcap2-bin gcc-multilib libcairo2-dev libgl1-mesa-dev curl libglu1-mesa-dev libtiff5-dev \
 libfreetype6-dev git git-lfs libelf-dev libxml2-dev libegl1-mesa-dev libfontconfig1-dev \
 libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libavutil-dev libpulse-dev \
-libavformat-dev libavcodec-dev libswresample-dev libdbus-1-dev libxkbfile-dev \
-libssl-dev libstdc++-12-dev libvulkan-dev llvm-dev
+libavformat-dev libavcodec-dev libswresample-dev libswscale-dev libdbus-1-dev libxkbfile-dev \
+libssl-dev libstdc++-12-dev libvulkan-dev llvm-dev libxi-dev libwayland-dev \
+libwayland-bin wayland-protocols libxkbcommon-dev librsvg2-dev python3-fonttools
 ```
 **Ubuntu 26.04:**
 
 ```bash
 sudo apt install cmake automake clang bison flex libfuse-dev libudev-dev pkg-config libc6-dev-i386 \
-gcc-multilib libcairo2-dev libgl1-mesa-dev curl libglu1-mesa-dev libtiff-dev \
+libcap2-bin gcc-multilib libcairo2-dev libgl1-mesa-dev curl libglu1-mesa-dev libtiff-dev \
 libfreetype6-dev git git-lfs libelf-dev libxml2-dev libegl1-mesa-dev libfontconfig1-dev \
 libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libavutil-dev libpulse-dev \
-libavformat-dev libavcodec-dev libswresample-dev libdbus-1-dev libxkbfile-dev \
-libssl-dev libstdc++-15-dev libvulkan-dev llvm-dev
+libavformat-dev libavcodec-dev libswresample-dev libswscale-dev libdbus-1-dev libxkbfile-dev \
+libssl-dev libstdc++-15-dev libvulkan-dev llvm-dev libxi-dev libwayland-dev \
+libwayland-bin wayland-protocols libxkbcommon-dev librsvg2-dev python3-fonttools
 ```
 
 **Arch Linux & Manjaro:**
 
-Install dependencies:
+`lib32-vulkan-icd-loader` is in the [multilib](https://wiki.archlinux.org/title/Official_repositories#multilib) repository, so enable that first. Then install the dependencies:
 
 ```bash
 sudo pacman -S --needed make cmake clang flex bison icu fuse gcc-multilib \
 lib32-gcc-libs pkg-config fontconfig cairo libtiff mesa glu llvm libbsd libxkbfile \
 libxcursor libxext libxkbcommon libxrandr ffmpeg git git-lfs \
-vulkan-headers vulkan-icd-loader lib32-vulkan-icd-loader
+vulkan-headers vulkan-icd-loader lib32-vulkan-icd-loader \
+libxi wayland wayland-protocols librsvg python-fonttools
 ```
 
 **RHEL 10**
@@ -239,7 +232,7 @@ elfutils-libelf-devel cairo-devel freetype-devel libjpeg-turbo-devel fontconfig-
 mesa-libGL-devel mesa-libEGL-devel mesa-libGLU-devel libtiff-devel libxml2-devel git git-lfs \
 libXcursor-devel libXrandr-devel giflib-devel pulseaudio-libs-devel libxkbfile-devel openssl-devel \
 llvm llvm-devel libcap-devel libbsd-devel libfuse-devel ffmpeg-devel vulkan-loader-devel \
-libxkbcommon-devel wayland-devel wayland-protocols-devel
+libxkbcommon-devel wayland-devel wayland-protocols-devel libXi-devel
 ```
 
 Please note that the 32-bit libraries are no longer available in RHEL 10, and as such you must disable the 32-bit libraries on that platform. See [Disabling 32-bit Libraries](#disabling-32-bit-libraries) for more details.
@@ -253,7 +246,7 @@ libjpeg-turbo-devel.{x86_64,i686} fontconfig-devel.{x86_64,i686} libglvnd-devel.
 mesa-libGL-devel.{x86_64,i686} mesa-libEGL-devel.{x86_64,i686} mesa-libGLU-devel.{x86_64,i686} \
 libtiff-devel.{x86_64,i686} libxml2-devel libbsd-devel git git-lfs libXcursor-devel \
 libXrandr-devel giflib-devel pulseaudio-libs-devel libxkbfile-devel \
-openssl-devel llvm llvm-devel libcap-devel libavcodec-free-devel libavformat-free-devel \
+openssl-devel llvm llvm-devel libcap-devel libavcodec-free-devel libavformat-free-devel libswscale-free-devel \
 vulkan-loader-devel.{x86_64,i686} gawk xz libXi-devel libxkbcommon-devel wayland-devel \
 wayland-protocols-devel
 ```
@@ -282,8 +275,9 @@ libjpeg-turbo-devel.{x86_64,i686} fontconfig-devel.{x86_64,i686} libglvnd-devel.
 mesa-libGL-devel.{x86_64,i686} mesa-libEGL-devel.{x86_64,i686} mesa-libGLU-devel.{x86_64,i686} \
 libtiff-devel.{x86_64,i686} libxml2-devel libbsd-devel git git-lfs libXcursor-devel \
 libXrandr-devel giflib-devel pulseaudio-libs-devel libxkbfile-devel \
-openssl-devel llvm llvm-devel libcap-devel libavcodec-free-devel libavformat-free-devel \
-vulkan-loader-devel.{x86_64,i686} libxkbcommon-devel wayland-devel wayland-protocols-devel
+openssl-devel llvm llvm-devel libcap-devel libavcodec-free-devel libavformat-free-devel libswscale-free-devel \
+vulkan-loader-devel.{x86_64,i686} libxkbcommon-devel wayland-devel wayland-protocols-devel \
+libXi-devel
 ```
 
 
@@ -292,13 +286,14 @@ vulkan-loader-devel.{x86_64,i686} libxkbcommon-devel wayland-devel wayland-proto
 You will need to build Darling with only the 64bit components. See **Build Options** for instructions.
 
 ```bash
-sudo zypper install make cmake-full clang10 bison flex python-base glibc fuse-devel \
+sudo zypper install make cmake-full clang bison flex glibc fuse-devel \
 libsystemd0 libelf1 cairo-devel libfreetype6 libjpeg-turbo libfontconfig1 libglvnd \
 Mesa-libGL-devel Mesa-libEGL-devel libGLU1 libxml2-tools libbsd-devel git git-lfs \
-libXcursor-devel giflib-devel ffmpeg-4 ffmpeg-4-libavcodec-devel \
-ffmpeg-4-libavformat-devel libpulse-devel pulseaudio-utils libxkbfile-devel openssl \
+libXcursor-devel giflib-devel ffmpeg-8 ffmpeg-8-libavcodec-devel \
+ffmpeg-8-libavformat-devel libpulse-devel pulseaudio-utils libxkbfile-devel openssl \
 llvm llvm-devel libcap-progs libtiff-devel libjpeg8-devel libXrandr-devel dbus-1-devel glu-devel \
-ffmpeg-4-libswresample-devel vulkan-devel
+ffmpeg-8-libswresample-devel ffmpeg-8-libswscale-devel libopenssl-devel libxml2-devel vulkan-devel libXi-devel libxkbcommon-devel \
+wayland-devel wayland-protocols-devel
 ```
 
 **Alpine Linux**
@@ -310,7 +305,8 @@ Alpine also doesn't support 32-bit builds, so make sure to [disable that](#disab
 sudo apk add bash cmake clang bison flex xz fuse-dev pkgconfig libcap git git-lfs \
 python3 glu-dev cairo-dev mesa-dev tiff-dev freetype-dev libxml2-dev fontconfig-dev \
 libbsd-dev libxrandr-dev libxcursor-dev giflib-dev pulseaudio-dev ffmpeg-dev dbus-dev \
-libxkbfile-dev openssl-dev libexecinfo-dev build-base xdg-user-dirs vulkan-loader-dev llvm-dev
+libxkbfile-dev openssl-dev build-base xdg-user-dirs vulkan-loader-dev llvm-dev \
+libxi-dev wayland-dev wayland-protocols libxkbcommon-dev
 ```
 
 These are the minimum requirements for building and running Darling on Alpine.
