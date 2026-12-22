@@ -2,7 +2,7 @@
 
 If you are familiar with how GitHub Pull Requests work, you should feel right at home contributing to Darling. 
 
-Before you write code, read [AGENTS.md](https://github.com/darlinghq/darling/blob/master/AGENTS.md) in the main repository. Its rules are for people too, not only for AI agents. The most important ones are that Darling is written from public documentation and observed behavior, never from disassembled Apple code, and that every pull request says which sources the change is based on.
+Before you write code, read [AGENTS.md](https://github.com/darlinghq/darling/blob/master/AGENTS.md) in the main repository. Its rules are for people too, not only for AI agents. New code is based on public documentation, standards and observed behavior, never on disassembled Apple code, or on Apple source with a restrictive license, such as corecrypto. Every pull request has to say which sources the change is based on.
 
 Most of Darling's code is in Git submodules, so your change often belongs in a different repository than `darling` itself. If you change files in several repositories, open a pull request in each one and link them to each other.
 
