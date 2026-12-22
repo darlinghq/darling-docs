@@ -48,6 +48,7 @@
   - [Additional Resources](internals/additional-resources.md)
 - [Contributing](contributing/README.md)
   - [Debugging](contributing/debugging.md)
+  - [Running the tests](contributing/testing.md)
   - [Generating stubs](contributing/generating-stubs.md)
   - [Generating syscalls](contributing/generating-syscalls.md)
   - [Packaging](contributing/packaging.md)

@@ -5,6 +5,9 @@ LLDB](https://darling-misc.s3.eu-central-1.amazonaws.com/lldb.tar.bz2) that is k
 to work under Darling. It is built from vanilla sources, i.e. without any
 modifications.
 
+The build is for x86_64 only. Unpack it in your Darling home directory from a
+[Darling shell](../darling-shell.md), and run it there.
+
 That doesn't mean it works *reliably*. Fully supporting a debugger is a complex
 task, so LLDB is known to be buggy under Darling.
 
@@ -166,7 +169,7 @@ When this is not enough, you can use **libgmalloc**, which is (for the most
 part) a drop-in replacement for libmalloc. This is how you use it:
 
 ```bash
-DYLD_INSERT_LIBRARIES=/usr/lib/libgmalloc.dylib DYLD_FORCE_FLAT_NAMESPACE=1 ./test`
+DYLD_INSERT_LIBRARIES=/usr/lib/libgmalloc.dylib DYLD_FORCE_FLAT_NAMESPACE=1 ./test
 ```
 
 libgmalloc catches memory issues such as use-after-free and buffer overflows,
@@ -231,6 +234,8 @@ syscalls made (usually by native ELF libraries) will not be displayed, which
 means information and open file descriptors may appear to come from nowhere in
 those cases.
 
+`xtrace` is only available for x86 programs (x86_64 and i386).
+
 ## Darlingserver log file
 
 Darlingserver generates a log file called `dserver.log`. This file contains useful information on any potential issue that could have occurred in `darlingserver`.
@@ -241,6 +246,8 @@ export DSERVER_LOG_LEVEL=warn
 export DSERVER_LOG_LEVEL=info
 export DSERVER_LOG_LEVEL=debug
 ```
+
+`darlingserver` reads the variable when it starts, so run `darling shutdown` before you start Darling again with the new level.
 
 You can find this file at `${DARLING_PREFIX}/private/var/log/dserver.log`.
 
