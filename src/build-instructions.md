@@ -99,7 +99,7 @@ Programs that scan through TWAIN reach your scanner through your system's SANE l
 | Arch Linux | `sudo pacman -S --needed sane` |
 | Fedora | `sudo dnf install sane-backends-libs` |
 
-Which scanners work is up to SANE: if `scanimage -L` (from the `sane-utils`, `sane` or `sane-backends` package) does not list yours on the host, Darling does not see it either.
+Which scanners work is up to SANE: if `scanimage -L` (from the `sane-utils`, `sane` or `sane-backends` package) does not list yours on the host, Darling does not see it either. Many network scanners and multifunction devices need the `sane-airscan` backend, which is a separate package of that name on all three (optional).
 
 ### Download
 
