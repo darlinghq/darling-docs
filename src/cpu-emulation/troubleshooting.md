@@ -60,7 +60,7 @@ Spelling of the variable's value; see [the cores](powerpc.md#the-cores-of-the-ba
 The program uses the `sc` instruction to call the kernel directly instead of through libSystem. The process ends with `SIGSYS`.
 
 **`mldr: the PowerPC program stopped on an invalid access at 0x... (address 0x...)`** and **`... on a misaligned access ...`**
-The program faulted, or made a misaligned access that the system does not carry out. Darling does not run a PowerPC program's signal handlers yet, so the process ends with the signal (`SIGSEGV` or `SIGBUS`). A list of the callers' addresses follows on the next line.
+The program faulted, or made a misaligned access that the system does not carry out, and it has no handler for the signal or has the signal blocked, so the process ends with the signal (`SIGSEGV` or `SIGBUS`). A list of the callers' addresses follows on the next line.
 
 **`Library not loaded: ...`**
 A library that the program needs has no ppc slice. See [PowerPC](powerpc.md#building).

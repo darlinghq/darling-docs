@@ -24,7 +24,7 @@ The 68k engine has no option of its own: it is built when `ppc` is in `DARLING_E
 
 ## Environment variables (run time)
 
-Set them in the environment `darling` is started with. Programs started by `launchd` (for example with `open`) get the environment the container was started with, so run `darling shutdown` before changing them. `darling` forwards every `DARLING_*` variable into muvm when it relaunches a program there.
+Set them in the environment `darling` is started with. Programs run from `darling shell` or `darling exec` get them. Programs started by `launchd` (for example with `open`) get the environment the container was started with, so run `darling shutdown` before changing them. With a setuid root install (the usual one) run by an ordinary user, that environment is cut down to a fixed list of variables, such as the display, sound and logging ones. None of the variables below is on it, so programs started by `launchd` do not see them. `darling` forwards every `DARLING_*` variable into muvm when it relaunches a program there.
 
 | Variable | Values | Default | Effect |
 |---|---|---|---|
