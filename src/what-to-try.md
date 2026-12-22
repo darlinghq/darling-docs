@@ -33,13 +33,13 @@ Darwin
 ## Run sw_vers
 
 `sw_vers` (for "software version") is a Darwin command that prints the
-user-facing name, version and code name (such as "El Capitan") of the OS:
+user-facing name, version and build number of the OS:
 
 ```bash
 Darling [~]$ sw_vers
-ProductName:    Mac OS X
-ProductVersion: 10.14
-BuildVersion:   Darling
+ProductName:    macOS
+ProductVersion: 26.4
+BuildVersion:   25E246
 ```
 
 ## Explore the file system

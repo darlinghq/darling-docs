@@ -137,7 +137,7 @@ darling shutdown
 sudo rm -rf /opt/darling
 ```
 
-Also remove the `PATH` line you added. This keeps your Darling prefix: to remove that too, delete `~/.darling`.
+Also remove the `PATH` line you added. This keeps your Darling prefix. To remove that too, see [Uninstall](uninstall.md#your-darling-prefix).
 
 ## Build from source
 
