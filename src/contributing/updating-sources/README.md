@@ -80,7 +80,7 @@ While working on some projects, you might encounter files like `dt_grammar.y`/`d
 Normally, it is recommended to let XCode generate these sources files. However, you sometimes might run into issues building on XCode. The next alternative is to use `bison`/`flex` to manually generate these files.
 
 ```
-bison -b -y -d ../../lib/libdtrace/common/dt_grammar.y
+bison -y -d ../../lib/libdtrace/common/dt_grammar.y
 flex ../../lib/libdtrace/common/dt_lex.l
 ```
 ### Getting Make-Based Projects To Build
@@ -91,7 +91,7 @@ Option #1: Exclusively use the Darling SDK
 ```bash
 export DARLING_PATH="/Volumes/CaseSensitive/darling"
 export DARLING_SDK_PATH="$DARLING_PATH/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
-export LIBRARY_PATH="$LD_LIBRARY_PATH:$DARLING_SDK_PATH/usr/lib"
+export LIBRARY_PATH="$LIBRARY_PATH:$DARLING_SDK_PATH/usr/lib"
 export CPATH="$CPATH:$DARLING_SDK_PATH/usr/include:$DARLING_PATH/framework-include:$DARLING_PATH/framework-private-include"
 ```
 
@@ -105,119 +105,26 @@ export CPATH="$MACOS_CMDTOOLS_SDK_PATH/usr/include:$DARLING_PATH/framework-inclu
 
 ## Updating Version Number
 
-### Updating SystemVersion Plist Files
+The macOS version that Darling reports by default is set in one place: [`darling/src/libsystem_kernel/emulation/CMakeLists.txt`](https://github.com/darlinghq/darling-xnu/blob/main/darling/src/libsystem_kernel/emulation/CMakeLists.txt) in the darling-xnu submodule (`src/external/xnu`).
 
-The `SystemVersion.plist` contains information about the macOS (and iOS compatibility layer) version number. We keep this file in [`src/frameworks/CoreServices`](https://github.com/darlinghq/darling/tree/master/src/frameworks/CoreServices).
-
-The recommended approach is to copy over the file from a real macOS install (Located in `/System/Library/CoreServices/`) and change `ProductBuildVersion` and `ProductCopyright` to `Darling` and `2012-[CURRENT YEAR] Lubos Dolezel`. 
-
-Below is an example of macOS 11.7.4, with the changes applied.
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>ProductBuildVersion</key>
-	<string>Darling</string>
-	<key>ProductCopyright</key>
-	<string>2012-2023 Lubos Dolezel</string>
-	<key>ProductName</key>
-	<string>macOS</string>
-	<key>ProductUserVisibleVersion</key>
-	<string>11.7.6</string>
-	<key>ProductVersion</key>
-	<string>11.7.6</string>
-	<key>iOSSupportVersion</key>
-	<string>14.7</string>
-</dict>
-</plist>
+```cmake
+set(EMULATED_RELEASE "25.4.0")
+set(EMULATED_OSVERSION "25E246")
+set(EMULATED_OSPRODUCTVERSION "26.4")
 ```
 
-Next to the `SystemVersion.plist` file is `SystemVersionCompat.plist`. This file is used for older macOS programs that were not updated to handle the new version scheme introduced in Big Sur.
+You can get the values from a Mac that runs the version you want:
 
-Below is an example of macOS 11.7.4, with the changes applied to `ProductBuildVersion` and `ProductCopyright`.
+| Variable | Meaning | Command |
+|---|---|---|
+| `EMULATED_RELEASE` | Darwin kernel version | `uname -r` |
+| `EMULATED_OSVERSION` | macOS build | `sw_vers -buildVersion` |
+| `EMULATED_OSPRODUCTVERSION` | macOS version | `sw_vers -productVersion` |
 
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>ProductBuildVersion</key>
-	<string>Darling</string>
-	<key>ProductCopyright</key>
-	<string>2012-2023 Lubos Dolezel</string>
-	<key>ProductName</key>
-	<string>Mac OS X</string>
-	<key>ProductUserVisibleVersion</key>
-	<string>10.16</string>
-	<key>ProductVersion</key>
-	<string>10.16</string>
-	<key>iOSSupportVersion</key>
-	<string>14.7</string>
-</dict>
-</plist>
-```
+Update the comment above these lines too, because it names the same release.
 
-### Updating `kernel/emulation/linux/CMakeLists.txt` File
+### SystemVersion Plist Files
 
-In this build file, there are variables that contain information about the kernel and system version.
+You don't need to edit `SystemVersion.plist` or `SystemVersionCompat.plist` for a new version. The build generates both from the `.plist.in` templates in [`src/frameworks/CoreServices`](https://github.com/darlinghq/darling/tree/master/src/frameworks/CoreServices), using the values above.
 
-#### Obtaining The Kernel Version
-
-Use the command `uname -a` on macOS install you want to grab the kernel version from.
-
-```zsh
-% uname -a
-Darwin Users-Mac 20.6.0 Darwin Kernel Version 20.6.0: Thu Mar  9 20:39:26 PST 2023; root:xnu-7195.141.49.700.6~1/RELEASE_X86_64 x86_64
-```
-
-Then copy and paste the values into `EMULATED_RELEASE` and `EMULATED_VERSION`.
-
-```diff
- add_definitions(-DBSDTHREAD_WRAP_LINUX_PTHREAD
- 	-DEMULATED_SYSNAME="Darwin"
-- 	-DEMULATED_RELEASE="19.6.0"
-- 	-DEMULATED_VERSION="Darwin Kernel Version 19.6.0"
-+	-DEMULATED_RELEASE="20.6.0"
-+	-DEMULATED_VERSION="Darwin Kernel Version 20.6.0"
- 	-DEMULATED_OSVERSION="19G73"
- 	-DEMULATED_OSPRODUCTVERSION="10.15.2"
-)
-```
-
-#### Obtaining the System Version
-
-The `EMULATED_OSVERSION` and `EMULATED_OSPRODUCTVERSION` values can be obtained from the `SystemVersion.plist` file. Refer to the **[Updating SystemVersion Plist Files](#updating-systemversion-plist-files)** for instructions on where to obtain this file.
-
-```xml
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>ProductBuildVersion</key>
-	<string>20G1231</string>
-	<key>ProductCopyright</key>
-	<string>1983-2023 Apple Inc.</string>
-	<key>ProductName</key>
-	<string>macOS</string>
-	<key>ProductUserVisibleVersion</key>
-	<string>11.7.6</string>
-	<key>ProductVersion</key>
-	<string>11.7.6</string>
-	<key>iOSSupportVersion</key>
-	<string>14.7</string>
-</dict>
-</plist>
-```
-
-```diff
- add_definitions(-DBSDTHREAD_WRAP_LINUX_PTHREAD
- 	-DEMULATED_SYSNAME="Darwin"
-	-DEMULATED_RELEASE="20.6.0"
-	-DEMULATED_VERSION="Darwin Kernel Version 20.6.0"
-- 	-DEMULATED_OSVERSION="19G73"
-- 	-DEMULATED_OSPRODUCTVERSION="10.15.2"
-+ 	-DEMULATED_OSVERSION="20G1231"
-+ 	-DEMULATED_OSPRODUCTVERSION="11.7.6"
-)
-```
+`SystemVersionCompat.plist` is for older macOS programs that can't handle the version scheme introduced in Big Sur. Its `ProductVersion` stays at `10.16`, which is written in the template.
