@@ -262,7 +262,7 @@ wayland-protocols-devel
 
 Enable the required repositories:
 1. Enable RPM Fusion repositories following the [official guide](https://rpmfusion.org/Configuration)
-2. Enable [CRB (CodeReady Builder)](https://wiki.rockylinux.org/rocky/repo/#notes-on-crb) repositories
+2. Enable the CRB (CodeReady Builder) repository, as shown below
 
 ```bash
 # Enable PowerTools (CRB) repository

@@ -48,4 +48,4 @@ RPM_OS=fedora:31 docker-compose build rpm
 
 ### Future improvements
 - Everything is based off of ``dnf``. Supporting ``zypper`` and ``yum`` will reach others
-- Because of the way the submodules are handled, this isn't quite ready for official releasing but this can be solved using [%autosetup in the %prep to checkout the submodules.](https://fedoraproject.org/wiki/Packaging:SourceURL#Git_Submodules)
+- Because of the way the submodules are handled, this isn't quite ready for official releasing but this can be solved using [%autosetup in the %prep to checkout the submodules.](https://web.archive.org/web/20180301005646/http://fedoraproject.org/wiki/Packaging:SourceURL#Git_Submodules)

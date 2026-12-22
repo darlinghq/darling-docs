@@ -1,6 +1,6 @@
 # Running other architectures with an external emulator (experimental)
 
-For an overview of all the ways Darling runs other CPU architectures, see [CPU emulation](cpu-emulation/README.md).
+For an overview of all the ways Darling runs other CPU architectures, see [CPU emulation](cpu-emulation/index.md).
 
 A Mach-O program contains code for one or more CPU architectures. Darling runs a program's code in one of three ways:
 
