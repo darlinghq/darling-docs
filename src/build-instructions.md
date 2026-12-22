@@ -182,7 +182,7 @@ libgl1-mesa-dev libtiff5-dev libfreetype6-dev libxml2-dev libegl1-mesa-dev libfo
 libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libpulse-dev libavformat-dev libavcodec-dev \
 libswresample-dev libswscale-dev libdbus-1-dev libxkbfile-dev libssl-dev llvm-dev libvulkan-dev \
 libcurl4-openssl-dev libedit-dev libxi-dev libwayland-dev libwayland-bin \
-wayland-protocols libxkbcommon-dev librsvg2-dev python3-fonttools
+wayland-protocols libxkbcommon-dev librsvg2-dev python3-fonttools libfmt-dev
 ```
 
 **Debian testing**
