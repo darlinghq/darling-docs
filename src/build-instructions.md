@@ -226,8 +226,13 @@ Install dependencies:
 sudo pacman -S --needed make cmake clang flex bison icu fuse gcc-multilib \
 lib32-gcc-libs pkg-config fontconfig cairo libtiff mesa glu llvm libbsd libxkbfile \
 libxcursor libxext libxkbcommon libxrandr ffmpeg git git-lfs \
-vulkan-headers vulkan-icd-loader lib32-vulkan-icd-loader
+vulkan-headers vulkan-icd-loader lib32-vulkan-icd-loader \
+python python-yaml wayland wayland-protocols fmt
 ```
+
+The `lib32-` packages come from the `multilib` repository; enable it in `/etc/pacman.conf` first.
+Without `wayland-protocols` the Wayland backend is silently left out of the build. `fmt` is needed when building with PowerPC support (`DARLING_PPC`).
+`python-fonttools` is optional: without it the HelveticaNeue font is not built.
 
 **RHEL 10**
 
