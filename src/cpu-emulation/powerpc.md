@@ -63,7 +63,7 @@ and a universal file that has a ppc slice, but no slice the host can run nativel
 
 ### Choosing the slice of a universal binary
 
-A universal file that has a ppc slice and also i386 or x86_64 slices runs its native slice by default, because an x86_64 host prefers x86_64, then i386, then ppc. As on an Intel Mac with Rosetta, you can ask for the PowerPC half. This was added in Darling pull request 3345 and the pull requests it needs in `darling-xnu` (282, which Darling's master already includes) and `darling-system_cmds` (4, which Darling's master does not include yet: a build from the recorded `system_cmds` has no `arch -ppc` until the submodule pointer moves).
+A universal file that has a ppc slice and also i386 or x86_64 slices runs its native slice by default, because an x86_64 host prefers x86_64, then i386, then ppc. As on an Intel Mac with Rosetta, you can ask for the PowerPC half. This was added in Darling pull request 3345, `darling-xnu` pull request 282 and `darling-system_cmds` pull request 4.
 
 - **`arch`**: `arch -ppc program` and `arch -arch ppc program`. Several names are tried in order: `arch -ppc -i386 program` prefers ppc, then i386. On a file without a ppc half, `arch -ppc` says `Bad CPU type in executable`.
 - **`posix_spawnattr_setbinpref_np`**: a program that starts others can list `CPU_TYPE_POWERPC` first in the binary preferences it passes to `posix_spawn`. If the file is universal and has none of the listed architectures, the spawn fails with `EBADARCH`; ending the list with `CPU_TYPE_ANY` keeps the regular choice. A file that is not universal is started whatever the list says. (Using the `__mldr_bprefs` variable directly does not work from a shell: it is internal and is removed before the program starts.)
@@ -101,7 +101,7 @@ Classic-era Carbon applications in Code Fragment Manager (PEF) format run throug
 darling shell /System/Library/Frameworks/Carbon.framework/Versions/A/Support/LaunchCFMApp ./MyApp
 ```
 
-The file is the PEF container itself or a MacBinary-wrapped one. How Launch Services picks `LaunchCFMApp` for a double-clicked classic application is not part of what this page confirms. Fragments for the 68k (CFM-68K) are not run: see [Classic Mac OS 68k code](m68k.md).
+The file is the PEF container itself or a MacBinary-wrapped one. How Launch Services picks `LaunchCFMApp` for a double-clicked classic application is not part of what this page confirms. A file whose data fork is a CFM-68K (PEF) container is refused. CFM-68K applications that keep their code in resources go through the classic launch: see [Classic Mac OS 68k code](m68k.md#how-a-68k-application-is-started).
 
 ### Starting an application by its path
 

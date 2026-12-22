@@ -99,5 +99,3 @@ To run a particular slice of a universal file instead of the one `mldr` would pi
 - **For applications, with Launch Services:** an application bundle opened with `open` or through Launch Services runs the slices in the order of its Info.plist array `LSArchitecturePriority` (entries `x86_64`, `i386`, `ppc`, `ppc64`). Unknown names and architectures this build cannot run are skipped, and a list that matches nothing gives the regular choice. The PowerPC-specific keys (`LSPrefersPPC`, `LSRequiresNativeExecution` and the per-application "Open using Rosetta" setting) are described on the [PowerPC](powerpc.md#choosing-the-slice-of-a-universal-binary) page.
 
 Setting `__mldr_bprefs` yourself does not work: it is an internal variable that `mldr` removes before the program's shell or launcher passes it on. Use one of the ways above.
-
-`arch -ppc` needs a Darling whose `system_cmds` submodule includes darling-system_cmds pull request 4; see [PowerPC](powerpc.md#choosing-the-slice-of-a-universal-binary).

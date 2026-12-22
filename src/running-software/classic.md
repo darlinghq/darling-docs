@@ -13,7 +13,8 @@ This page is about running such programs. How the launcher and the emulated CPUs
 - **PowerPC applications** in the Code Fragment Manager (PEF) format, including "fat" applications that also contain
   68K code. The PowerPC code runs on Darling's PowerPC emulation.
 - **CFM-68K applications** (68K code fragments) are only partly supported: the launcher starts them, but only a small
-  set of shared-library imports is provided for them, and a program that needs another import is refused.
+  set of shared-library imports is provided for them, and a program that needs another import is refused. A file whose
+  data fork is a CFM-68K (PEF) container is not run.
 
 What does not run:
 
@@ -136,7 +137,8 @@ launcher prints.
 
 - **With `open`**: `open ~/Classic/SomeProgram/"Some Program"`. Launch Services opens a file as a classic application
   when its Finder file type is `APPL` and it contains code. `open` starts the program through `launchd`, so the program
-  gets the environment the container was started with, not your shell's (see
+  gets the environment the container was started with, not your shell's. With a setuid root install (the usual one), that
+  environment does not have the variables listed under [CPU model and addressing](#cpu-model-and-addressing) (see
   [Environment variables](../cpu-emulation/reference.md#environment-variables-run-time)).
 
 The program's own folder is its default folder, as when the Finder launched a program.

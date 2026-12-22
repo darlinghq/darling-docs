@@ -44,7 +44,7 @@ The configuration comes from environment variables, per guest architecture. `<AR
 DARLING_EMULATOR_I386="/usr/bin/qemu-i386" darling shell
 ```
 
-Programs that `launchd` starts (for example applications opened with `open`) get the environment the container was started with. Run `darling shutdown` before you change the configuration.
+Programs that `launchd` starts (for example applications opened with `open`) get the environment the container was started with. Run `darling shutdown` before you change the configuration. With a setuid root install (the usual one) run by an ordinary user, the `DARLING_EMULATOR_` variables are left out of that environment, so they apply only to programs run from `darling shell` or `darling exec` and to their children.
 
 An unusable configuration (a relative path, or a missing loader for an architecture that has no default) stops the program with a message naming the variable, but only when the emulator would actually be used.
 
