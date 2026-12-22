@@ -1,6 +1,6 @@
 # Installing software
 
-There are multiple ways to install software on macOS, and our aim is to make all of them work on Darling as well. However there currently are a few limitations, mainly the lack of GUI.
+There are multiple ways to install software on macOS, and our aim is to make all of them work on Darling as well. However there currently are a few limitations, mainly because support for GUI applications is still experimental.
 
 To find out whether a particular application is known to work, check the [Application Database (AppDB)](https://appdb.darlinghq.org/), which is the main source of app compatibility information for Darling.
 
