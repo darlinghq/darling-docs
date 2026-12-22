@@ -77,6 +77,18 @@ Missing on Debian testing:
 
 Other distributions with glibc 2.36 or newer, such as Debian 12 and 13 or Ubuntu 24.04, can run the nightly builds too, but they have older versions of more of these libraries, so more is missing. If you need everything to work there, [build from source](#build-from-source).
 
+### General MIDI sound font (optional)
+
+Darling's software synthesizer (the Mac OS X `DLSSynth` music device, which programs use to play MIDI music) needs a General MIDI sound font from your system. Without one, such programs still run but their music is silent. The same applies to Darling built from source.
+
+| Distribution | Install |
+|---|---|
+| Ubuntu, Debian | `sudo apt install fluid-soundfont-gm` |
+| Arch Linux | `sudo pacman -S --needed soundfont-fluid` |
+| Fedora | `sudo dnf install fluid-soundfont-gm` |
+
+Darling uses the first of these files that exists on your system: `FluidR3_GM.sf2` or `default.sf2` in `/usr/share/soundfonts`, `FluidR3_GM.sf2` or `default-GM.sf2` in `/usr/share/sounds/sf2`, `/usr/share/soundfonts/freepats-general-midi.sf2` (Arch Linux package `freepats-general-midi`) and `/usr/share/sounds/sf2/TimGM6mb.sf2`. A program can also load a SoundFont 2 or DLS file of its own.
+
 ### Download
 
 Nightly builds are listed at [downloads.darlinghq.org](https://downloads.darlinghq.org/#/nightly/), in one folder per day (`YYYYMMDD`). Builds are kept for 7 days. Open a folder and download two archives:
