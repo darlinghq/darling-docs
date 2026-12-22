@@ -147,7 +147,7 @@ You must be running a 64-bit Linux distribution, on x86 (x86-64) or arm64 (AArch
 
 ### Dependencies
 
-Clang is required to compile Darling; at least Clang 11 is required. You can force a specific version of Clang (if it is installed on your system) by editing `Toolchain.cmake`.
+Clang is required to compile Darling; at least Clang 11 is required. If you have several versions installed, you can [choose one](#manually-setting-cmake_c_compiler-and-cmake_cxx_compiler).
 
 A minimum of 4 GB of RAM is also required for building. Using swap space may help reduce the memory usage, but is likely to slow the build down significantly.
 
@@ -381,10 +381,20 @@ sudo make install
 
 ##### Disabling 32-bit Libraries
 
-Darling normally builds both 32-bit and 64-bit versions of all libraries, to enable 32-bit programs to run under Darling.
+On x86-64, Darling normally builds both 32-bit and 64-bit versions of all libraries, to enable 32-bit programs to run under Darling.
 However, this means Darling also requires 32-bit version of certain native libraries. If you can't setup a multilib environment or you just
-want to build only the 64-bit components, append `-DTARGET_i386=OFF` when you run `cmake` to disable building the 32-bit components.
-That is, run `cmake -DTARGET_i386=OFF ..` instead of `cmake ..`.
+want to build only the 64-bit components, append `-DDARLING_ARCHS=x86_64` when you run `cmake` to disable building the 32-bit components.
+That is, run `cmake -DDARLING_ARCHS=x86_64 ..` instead of `cmake ..`.
+
+##### Swift Overlays
+
+`Combine.framework` and the other Swift overlays are built with a Linux Swift toolchain, version 6.3 or newer. Without one, CMake prints a warning and leaves them out, and applications that link to Combine don't start: they fail with `Library not loaded: /System/Library/Frameworks/Combine.framework/Versions/A/Combine`.
+
+Install the release that `src/external/swift/version.txt` names from [swift.org](https://www.swift.org/install/linux/), and pass the unpacked directory to `cmake` with `-DSWIFT_TOOLCHAIN=/path/to/toolchain`. Without this option, CMake looks in `PATH` first, and then in `/opt/swift-*` and `/usr/local/swift*`. Add `-DSWIFT_TOOLCHAIN_REQUIRED=ON` to get an error instead of a warning when no usable toolchain is found.
+
+##### Metal
+
+Metal support needs Vulkan and LLVM. By default, CMake builds Darling without it when it can't find them, and only prints `Did not find required libraries (Vulkan and LLVM); building without Metal support`. Use `-DENABLE_METAL=ON` to get an error instead, or `-DENABLE_METAL=OFF` to leave it out.
 
 ##### PowerPC (ppc) Programs
 
@@ -405,16 +415,11 @@ cmake .. -DDARLING_PPC=ON \
 
 If only one of the two options is set, ppc programs do not run: without the interpreter the loader refuses them ("Unsupported 32-bit Mach-O cputype: 0x12"), and without the libraries' ppc slice they find nothing to link against. To switch back, configure with `-DDARLING_PPC=OFF -UDARLING_EMU_GUESTS`.
 
-The ppc slice makes the build of the libraries that have one take roughly twice as long. PowerPC support is still a work in progress: command-line programs and much of CoreFoundation, Foundation, CoreGraphics, OpenGL, CoreText, LaunchServices and Carbon's lower layers work, while AppKit and the higher Carbon layers are not built for ppc yet.
+The ppc slice makes the build of the libraries that have one take roughly twice as long. PowerPC support is still a work in progress. See [PowerPC programs](cpu-emulation/powerpc.md) for the libraries that have a ppc slice and for what is missing.
 
 ##### Parallel Builds
 
 Another way to speed up the build is to run `make` with multiple jobs. For this, run `make -j8` instead, where 8 is a number of current jobs to run of your choosing. In general, avoid running more jobs than twice the amount CPU cores of your machine.
-
-##### "Unified" JavaScriptCore Builds
-
-If you still want to build JavaScriptCore and have a bit of RAM to spare, JavaScriptCore also supports a build mode known as ["unified builds"](https://blogs.gnome.org/mcatanzaro/2018/02/17/on-compiling-webkit-now-twice-as-fast/). This build mode can cut JSC build times in half, at the expense of causing slightly higher RAM usage. This build mode can be enabled in Darling by adding `-DJSC_UNIFIED_BUILD=ON` when configuring the build.
-That is, run `cmake -DJSC_UNIFIED_BUILD=ON ..` instead of `cmake ..`.
 
 ##### Ninja build system
 
@@ -428,8 +433,7 @@ If you are using Ninja, the library "libcsu" might fail to link. The solution is
 
 ##### Debug Builds
 
-By default, CMake setups up a non-debug, non-release build.
-If you run LLDB and encounter messages indicating a lack of debug symbols, make sure you are doing a debug build. To do this, use `-DCMAKE_BUILD_TYPE=Debug` with `cmake`.
+The default build type is `RelWithDebInfo`, which is optimized and has debug symbols. If the optimized code is hard to follow in LLDB, use `-DCMAKE_BUILD_TYPE=Debug` with `cmake` to build without optimizations.
 
 ##### Unit tests
 
@@ -438,16 +442,13 @@ These tests are then installed to /usr/libexec within your Darling container.
 
 ##### Additional, Non-standard Binaries
 
-Darling tries to stick to a standard macOS installation as much as possible. However, if you would like to build and install some additional packages (such as GNU tar), you can add `-DADDITIONAL_PACKAGES=ON`.
+Darling tries to stick to a standard macOS installation as much as possible. However, if you would like to build and install some additional packages (such as GNU tar), add the `cli_extra` component, for example with `-DCOMPONENTS=stock,cli_extra`. See [Building Only Certain Components](#building-only-certain-components).
 
 ##### Custom Installation Prefix
 
-To install Darling in a custom directory, use the ``CMAKE_INSTALL_PREFIX`` CMake option. However, a Darling installation is **NOT** portable, because the installation prefix is hardcoded into the ``darling`` executable. This is intentional. If you do move your Darling installation, you will get this error message:
-```
-Cannot mount overlay: No such file or directory
-Cannot open mnt namespace file: No such file or directory
-```
-If you wish to properly move your Darling installation, the only supported option is for you to uninstall your current Darling installation, and then rebuild Darling with a different installation prefix.
+To install Darling in a custom directory, use the ``CMAKE_INSTALL_PREFIX`` CMake option. The installation can't be moved to another directory afterwards, because the prefix is hardcoded into the ``darling`` executable. This is intentional: the launcher is installed setuid root, so it doesn't trust the location it's started from. To move Darling, uninstall it and build it again with a different installation prefix.
+
+This doesn't apply to the [modes that run without root](launchers-and-scripts.md), where the launcher finds the installation from its own location.
 
 ##### Manually Setting CMAKE_C_COMPILER and CMAKE_CXX_COMPILER.
 
@@ -488,16 +489,7 @@ See [Common Issues](common-issues.md) for runtime issues with Darling.
 
 ##### Compiler Optimizations
 
-Compiler optimization flags like `-O2` are not actively tested and may cause the build to fail.
-
-##### BackBox
-
-If your distribution is Backbox and you run into build issues try the following commands:
-
-```bash
-sudo update-alternatives --install /usr/bin/clang clang /usr/bin/clang-6.0 600
-sudo update-alternatives --install /usr/bin/clang++ clang++ /usr/bin/clang++-6.0 600
-```
+The default build type already compiles with `-O2`, and that's what Darling's CI builds. Setting your own optimization flags isn't tested and [may cause the build to fail](https://github.com/darlinghq/darling/issues/1745). The `Release` build type, which uses `-O3`, currently fails to link.
 
 ##### Broken Symbolic Link
 
