@@ -183,7 +183,7 @@ The commands below are for x86-64. On arm64, leave out the 32-bit x86 packages: 
 
 Darling's own CI builds on Ubuntu 26.04, with the build dependencies in [`debian/control`](https://github.com/darlinghq/darling/blob/master/debian/control). The build skips some parts when their packages are missing, instead of failing. Examples are the Wayland backend (the Wayland and xkbcommon packages), SVG rendering (librsvg) and the Helvetica Neue replacement font (fontTools). The lists for Fedora, RHEL and its derivatives, openSUSE and Alpine don't include the last two.
 
-The [`jsc`, `webkit` and `all` components](#building-only-certain-components) also need Perl, Ruby with ERB, gperf and unifdef. On Debian and Ubuntu, install them with `sudo apt install perl ruby gperf unifdef`. The default build doesn't include these components.
+The [`jsc`, `webkit` and `all` components](#building-only-certain-components) also need Perl, Ruby with ERB, gperf and unifdef. On Debian and Ubuntu, install them with `sudo apt install perl ruby gperf unifdef`. On Arch Linux, ERB and `getoptlong`, which WebKit's code generators use, are packaged apart from Ruby: `sudo pacman -S --needed perl ruby ruby-erb ruby-getoptlong gperf unifdef`. The default build doesn't include these components.
 
 **Debian 12**
 
