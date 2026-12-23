@@ -252,6 +252,12 @@ python python-yaml libxi wayland wayland-protocols fmt librsvg python-fonttools
 Without `wayland-protocols` the Wayland backend is silently left out of the build. `fmt` is needed when building with PowerPC support (`DARLING_PPC`).
 `python-fonttools` is optional: without it the HelveticaNeue font is not built.
 
+The following are optional:
+
+* For the `jsc`, `webkit` and `all` [components](#building-only-certain-components): `sudo pacman -S --needed perl ruby ruby-erb ruby-getoptlong gperf unifdef`. Arch Linux packages ERB and `getoptlong` separately from `ruby`, and WebKit's configure step fails without them.
+* With PowerPC support (`DARLING_PPC`): `lib32-dbus`, for the 32-bit D-Bus headers. Without it CMake warns and the PowerPC build uses the 64-bit ones.
+* For the [Swift overlays](#swift-overlays): the toolchain from swift.org loads `libncurses.so.6`, but Arch Linux has only `libncursesw.so.6`. Add a link inside the unpacked toolchain: `ln -s /usr/lib/libncursesw.so.6 /path/to/toolchain/usr/lib/swift/linux/libncurses.so.6`.
+
 **RHEL 10**
 
 If not done already, make sure to follow the [official guide for setting up RPM Fusion](https://rpmfusion.org/Configuration)
