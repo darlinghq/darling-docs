@@ -265,4 +265,5 @@ The `appinfo` calls are the launcher's bookkeeping: what to list, what to start,
   through the emulator backends in the host archive, and on hosts with larger pages the x86_64 slice
   goes through `muvm` when the emulator backend needs 4 KiB pages.
 * Running Darling inside a Flatpak needs a mode that asks nothing of the host (no setuid, no mounts):
-  the `nonroot` mode does, at the price of a copy of the image per prefix.
+  the `nonroot` mode does, at the price of a copy of the image per prefix. What a sandbox takes away
+  and what a package has to declare is [Flatpak and other sandboxes](flatpak-and-sandboxes.md).
