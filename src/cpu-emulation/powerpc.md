@@ -11,7 +11,7 @@ What is supported:
 
 PowerPC needs two things in one build, both off by default. The [build instructions](../build-instructions.md#powerpc-ppc-programs) have the steps and the download of the compiler toolchain; they are not repeated here.
 
-- `-DDARLING_PPC=ON -DDARLING_PPC_TOOLCHAIN=<directory>` builds a ppc slice of the system libraries. Clang cannot compile for Darwin/PowerPC, so the slice is built from the same sources with a GCC 16.2 `powerpc-apple-darwin8` cross compiler (a vanilla GCC), linked with Darling's own ld64.
+- `-DDARLING_PPC=ON -DDARLING_PPC_TOOLCHAIN=<directory>` builds a ppc slice of the system libraries. Clang cannot compile for Darwin/PowerPC, so the slice is built from the same sources with a GCC 16.2 `powerpc-apple-darwin8` cross compiler (GCC with the patches in `tools/ppc-toolchain/patches`), linked with Darling's own ld64.
 - `"-DDARLING_EMU_GUESTS=i386;ppc"` builds the PowerPC backend into the loader. The `src/external/dolphin-ppc` submodule must be checked out. On x86_64 hosts the list is `i386` optionally followed by `ppc`.
 
 Keep `i386` in `DARLING_ARCHS` (it is there by default on x86_64 hosts): the libc build adds the legacy Mac OS X 10.4 and 10.5 symbol variants to the ppc slice only when the i386 slice is built, and the link of the ppc slice fails without them.
