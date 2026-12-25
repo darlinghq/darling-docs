@@ -344,6 +344,18 @@ libxi-dev wayland-dev wayland-protocols libxkbcommon-dev
 These are the minimum requirements for building and running Darling on Alpine.
 Of course, if you want to run GUI applications, you'll also need a desktop environment.
 
+### PipeWire backends (optional, experimental)
+
+Darling plays and records audio through PulseAudio, which PipeWire systems also offer through `pipewire-pulse`, so most users need nothing from this section.
+
+CoreAudio, camera and screen-capture backends that talk to PipeWire directly are built only with `-DENABLE_PIPEWIRE=ON`, and need the PipeWire development files. Without them CMake prints a message and leaves the backends out.
+
+| Distribution | Install |
+|---|---|
+| Arch Linux & Manjaro | `sudo pacman -S --needed libpipewire` |
+
+Other distributions have not been checked. The setting is kept in the build directory's CMake cache: run `cmake -DENABLE_PIPEWIRE=OFF .` there to turn it off again. The 32-bit (i386) and PowerPC programs always use PulseAudio.
+
 ### Fetch the Sources
 
 Darling uses git-lfs. Set this up if needed with [official instructions](https://github.com/git-lfs/git-lfs/wiki/Installation).
