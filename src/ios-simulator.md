@@ -119,8 +119,8 @@ The device's graphics run on your host's Vulkan driver. With released drivers, t
 lose the GPU a few minutes after booting:
 
 - **Mesa lavapipe** (software rendering): crashes because of a bug in Mesa's llvmpipe. The test runs used a Mesa built with
-  a fix that is not part of any Mesa release. With it, and with most of the device's background services disabled (using
-  the `--disabledJob` option of `simctl boot`), a device showed a complete home screen and stayed up for 28 minutes.
+  a fix that is not part of any Mesa release. With it, a device booted normally showed a complete home screen and stayed
+  up for 28 minutes.
 - **NVIDIA** proprietary driver: the home screen was reached, but the GPU device was lost after several minutes.
 - Other drivers: not tested.
 
