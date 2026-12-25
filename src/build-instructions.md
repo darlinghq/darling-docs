@@ -203,7 +203,7 @@ librsvg2-dev python3-fonttools
 sudo apt install cmake clang bison flex xz-utils libfuse-dev libudev-dev pkg-config \
 libc6-dev-i386 libcap2-bin git git-lfs libglu1-mesa-dev libcairo2-dev \
 libgl1-mesa-dev libtiff5-dev libfreetype6-dev libxml2-dev libegl1-mesa-dev libfontconfig1-dev \
-libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libpulse-dev libavformat-dev libavcodec-dev \
+libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libpulse-dev libpipewire-0.3-dev libavformat-dev libavcodec-dev \
 libswresample-dev libswscale-dev libdbus-1-dev libxkbfile-dev libssl-dev llvm-dev libvulkan-dev \
 libcurl4-openssl-dev libedit-dev libxi-dev libwayland-dev libwayland-bin \
 wayland-protocols libxkbcommon-dev librsvg2-dev python3-fonttools libfmt-dev
@@ -219,7 +219,7 @@ Building from source doesn't work on Debian testing at the moment. Darling needs
 sudo apt install cmake automake clang-15 bison flex libfuse-dev libudev-dev pkg-config libc6-dev-i386 \
 libcap2-bin gcc-multilib libcairo2-dev libgl1-mesa-dev curl libglu1-mesa-dev libtiff5-dev \
 libfreetype6-dev git git-lfs libelf-dev libxml2-dev libegl1-mesa-dev libfontconfig1-dev \
-libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libavutil-dev libpulse-dev \
+libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libavutil-dev libpulse-dev libpipewire-0.3-dev \
 libavformat-dev libavcodec-dev libswresample-dev libswscale-dev libdbus-1-dev libxkbfile-dev \
 libssl-dev libstdc++-12-dev libvulkan-dev llvm-dev libxi-dev libwayland-dev \
 libwayland-bin wayland-protocols libxkbcommon-dev librsvg2-dev python3-fonttools
@@ -230,7 +230,7 @@ libwayland-bin wayland-protocols libxkbcommon-dev librsvg2-dev python3-fonttools
 sudo apt install cmake automake clang bison flex libfuse-dev libudev-dev pkg-config libc6-dev-i386 \
 libcap2-bin gcc-multilib libcairo2-dev libgl1-mesa-dev curl libglu1-mesa-dev libtiff-dev \
 libfreetype6-dev git git-lfs libelf-dev libxml2-dev libegl1-mesa-dev libfontconfig1-dev \
-libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libavutil-dev libpulse-dev \
+libbsd-dev libxrandr-dev libxcursor-dev libgif-dev libavutil-dev libpulse-dev libpipewire-0.3-dev \
 libavformat-dev libavcodec-dev libswresample-dev libswscale-dev libdbus-1-dev libxkbfile-dev \
 libssl-dev libstdc++-15-dev libvulkan-dev llvm-dev libxi-dev libwayland-dev \
 libwayland-bin wayland-protocols libxkbcommon-dev librsvg2-dev python3-fonttools \
@@ -244,7 +244,7 @@ The `lib32-` packages come from the [multilib](https://wiki.archlinux.org/title/
 ```bash
 sudo pacman -S --needed make cmake clang flex bison icu fuse gcc-multilib \
 lib32-gcc-libs pkg-config fontconfig cairo libtiff mesa glu llvm libbsd libxkbfile \
-libxcursor libxext libxkbcommon libxrandr ffmpeg git git-lfs \
+libxcursor libxext libxkbcommon libxrandr ffmpeg libpipewire git git-lfs \
 vulkan-headers vulkan-icd-loader lib32-vulkan-icd-loader \
 python python-yaml libxi wayland wayland-protocols fmt librsvg python-fonttools
 ```
@@ -344,17 +344,24 @@ libxi-dev wayland-dev wayland-protocols libxkbcommon-dev
 These are the minimum requirements for building and running Darling on Alpine.
 Of course, if you want to run GUI applications, you'll also need a desktop environment.
 
-### PipeWire backends (optional, experimental)
+### PipeWire (optional)
 
-Darling plays and records audio through PulseAudio, which PipeWire systems also offer through `pipewire-pulse`, so most users need nothing from this section.
+Darling plays and records audio through PipeWire directly when the build finds the development files of PipeWire 1.0.5 or newer and a PipeWire server with audio devices runs. Otherwise it uses PulseAudio, which PipeWire systems also offer through `pipewire-pulse`. Without the development files the build has PulseAudio audio only; the CMake output has a line `PipeWire audio:` that says which it is. At run time, setting `PULSE_SERVER` makes Darling use that PulseAudio server instead of PipeWire.
 
-CoreAudio, camera and screen-capture backends that talk to PipeWire directly are built only with `-DENABLE_PIPEWIRE=ON`, and need the PipeWire development files. Without them CMake prints a message and leaves the backends out.
-
-| Distribution | Install |
+| Distribution | Package |
 |---|---|
-| Arch Linux & Manjaro | `sudo pacman -S --needed libpipewire` |
+| Arch Linux & Manjaro | `libpipewire` |
+| Debian 13, Ubuntu 24.04 and 26.04 | `libpipewire-0.3-dev` |
+| Fedora 44 and 45 | `pipewire-devel` |
 
-Other distributions have not been checked. The setting is kept in the build directory's CMake cache: run `cmake -DENABLE_PIPEWIRE=OFF .` there to turn it off again. The 32-bit (i386) and PowerPC programs always use PulseAudio.
+The PipeWire of Debian 12 is too old. Other distributions have not been checked.
+
+| CMake option | Default | What it builds |
+|---|---|---|
+| `ENABLE_PIPEWIRE` | `ON` | the CoreAudio backend |
+| `ENABLE_PIPEWIRE_CAPTURE` | `OFF` | the camera (AVFoundation) and screen capture backends, which are experimental and ask for the user's permission through the desktop portal |
+
+Both settings are kept in the build directory's CMake cache. A build directory made before `ENABLE_PIPEWIRE` was on by default keeps `OFF`: run `cmake -DENABLE_PIPEWIRE=ON .` there to turn it on. `-DENABLE_PIPEWIRE=ON` used to include the camera and screen capture backends; add `-DENABLE_PIPEWIRE_CAPTURE=ON` to keep them.
 
 ### Fetch the Sources
 
