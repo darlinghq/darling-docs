@@ -113,15 +113,15 @@ $SIMCTL io $DEVICE screenshot screen.png
 
 ## The Simulator window
 
-On a Mac you would open the window with:
+Boot the device first with `simctl boot`, then open the window with:
 
 ```bash
 open /Applications/Xcode.app/Contents/Developer/Applications/Simulator.app
 ```
 
 Under Darling, on both X11 and Wayland, the window shows the menu, the toolbar and the live screen of the device, and takes
-clicks. Keyboard input, rotating the device and the menu commands have not been tested. The test records do not say that
-this exact command was used to start it.
+clicks. Keyboard input, rotating the device and the menu commands have not been tested. The tests started it with the command
+above on an already booted device; `open -a Simulator` and starting it without a booted device have not been tried.
 
 This needs a fix in AppKit ([darling-cocotron #2349](https://github.com/darlinghq/darling-cocotron/pull/2349)), merged on
 26 December 2026. A release or an older build of Darling does not have it, and `Simulator.app` stops at start there.
