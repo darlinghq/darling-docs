@@ -478,6 +478,8 @@ If you are using Ninja, the library "libcsu" might fail to link. The solution is
 
 The default build type is `RelWithDebInfo`, which is optimized and has debug symbols. If the optimized code is hard to follow in LLDB, use `-DCMAKE_BUILD_TYPE=Debug` with `cmake` to build without optimizations.
 
+WebKit and JavaScriptCore (the `jsc` and `webkit` components) are the exception: a `RelWithDebInfo` build leaves their debug information out, because with it the object files of one 64-bit architecture take more than 20 GB. To debug them, add `-DDARLING_WEBKIT_DEBUG_INFO=ON`; this recompiles all of WebKit.
+
 ##### Unit tests
 
 Darling has a limited number of unit tests. These are not currently built by default, but this can be enabled with '-DENABLE_TESTS=1' (given as a flag to `cmake`).
