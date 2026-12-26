@@ -482,7 +482,7 @@ WebKit and JavaScriptCore (the `jsc` and `webkit` components) are the exception:
 
 ##### Unit tests
 
-Darling has a limited number of unit tests. These are not currently built by default, but this can be enabled with '-DENABLE_TESTS=1' (given as a flag to `cmake`).
+Darling has a limited number of unit tests. These are not currently built by default, but this can be enabled with '-DENABLE_TESTS=1' (given as a flag to `cmake`). This also needs Python's `cryptography` module, which generates test data for corecrypto. On Arch Linux, install it with `sudo pacman -S --needed python-cryptography`.
 These tests are then installed to /usr/libexec within your Darling container.
 
 ##### Additional, Non-standard Binaries
