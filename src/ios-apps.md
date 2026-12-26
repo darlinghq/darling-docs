@@ -85,7 +85,8 @@ rejects that for the iOS SDK.
 ### Simulator build
 
 An app for the Simulator is a different build from the one for a device. **An IPA or archive built for a device does not
-run in the Simulator.** On an x86_64 host the Simulator build must contain x86_64 code.
+run in the Simulator.** On an x86_64 host the Simulator build must contain x86_64 code (except with the
+experimental [ARM64-only Simulator](ios-simulator.md#arm64-only-simulator)).
 
 ```bash
 xcodebuild archive -project MyApp.xcodeproj -scheme MyApp -configuration Release \
