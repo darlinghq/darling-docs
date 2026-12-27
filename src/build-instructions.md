@@ -101,6 +101,16 @@ Programs that scan through TWAIN or Image Capture reach your scanner through you
 
 Which scanners work is up to SANE: if `scanimage -L` (from the `sane-utils`, `sane` or `sane-backends` package) does not list yours on the host, Darling does not see it either. Many network scanners and multifunction devices need the `sane-airscan` backend, which is a separate package of that name on all three (optional).
 
+### Input to other programs (optional)
+
+Programs that control the mouse and keyboard of other programs, such as remote desktop and automation tools, do it on an X11 session through your system's XTEST library. Without it they still run, but their input reaches only their own windows and Darling answers that they lack the accessibility permission. It does not work on Wayland, including X11 programs under Xwayland. The same applies to Darling built from source; no development package is needed to build it.
+
+| Distribution | Install |
+|---|---|
+| Ubuntu, Debian | `sudo apt install libxtst6` |
+| Arch Linux | `sudo pacman -S --needed libxtst` |
+| Fedora | `sudo dnf install libXtst` |
+
 ### Download
 
 Nightly builds are listed at [downloads.darlinghq.org](https://downloads.darlinghq.org/#/nightly/), in one folder per day (`YYYYMMDD`). Builds are kept for 7 days. Open a folder and download two archives:
