@@ -456,7 +456,7 @@ On x86_64 hosts, Darling can also run 32-bit PowerPC Mac OS X programs (the ppc 
 * `-DDARLING_PPC=ON` builds a ppc slice of the system libraries that support it. Clang cannot compile for Darwin/PowerPC, so this slice is compiled from the same sources with a GCC cross compiler, which you point to with `-DDARLING_PPC_TOOLCHAIN`.
 * `-DDARLING_EMU_GUESTS="i386;ppc"` builds the PowerPC interpreter (from the `src/external/dolphin-ppc` submodule) into the loader. Keep `i386` in the list: on x86_64 hosts the list is `i386`, optionally followed by `ppc`.
 
-Download the prebuilt GCC 16.2 `powerpc-apple-darwin8` cross toolchain for x86_64 Linux from [here](https://drive.google.com/file/d/1ZdFJiaKQojiN4alG930mXuwp7lJQrL31/view?usp=drivesdk) and extract it. It is a vanilla GCC build with no extra patches. Then configure with:
+Download the prebuilt GCC 16.2 `powerpc-apple-darwin8` cross toolchain for x86_64 Linux from [here](https://drive.google.com/file/d/1ZdFJiaKQojiN4alG930mXuwp7lJQrL31/view?usp=drivesdk) and extract it. It is GCC 16.2.0 with one patch: indirect calls set r12 to the address of the branch target, as Apple's 32-bit PowerPC ABI asks, and programs built with Apple's compilers may rely on that. The archive contains the patch and says how to rebuild the toolchain. Then configure with:
 
 ```bash
 cmake .. -DDARLING_PPC=ON \
