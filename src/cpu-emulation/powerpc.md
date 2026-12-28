@@ -11,7 +11,7 @@ What is supported:
 
 PowerPC needs two things in one build, both off by default. The [build instructions](../build-instructions.md#powerpc-ppc-programs) have the steps and the download of the compiler toolchain; they are not repeated here.
 
-- `-DDARLING_PPC=ON -DDARLING_PPC_TOOLCHAIN=<directory>` builds a ppc slice of the system libraries. Clang cannot compile for Darwin/PowerPC, so the slice is built from the same sources with a GCC 16.2 `powerpc-apple-darwin8` cross compiler (a vanilla GCC), linked with Darling's own ld64.
+- `-DDARLING_PPC=ON -DDARLING_PPC_TOOLCHAIN=<directory>` builds a ppc slice of the system libraries. Clang cannot compile for Darwin/PowerPC, so the slice is built from the same sources with a GCC 16.2 `powerpc-apple-darwin8` cross compiler (with a patch that sets r12 on indirect calls, as Apple's ABI asks), linked with Darling's own ld64.
 - `"-DDARLING_EMU_GUESTS=i386;ppc"` builds the PowerPC backend into the loader. The `src/external/dolphin-ppc` submodule must be checked out. On x86_64 hosts the list is `i386` optionally followed by `ppc`.
 
 Keep `i386` in `DARLING_ARCHS` (it is there by default on x86_64 hosts): the libc build adds the legacy Mac OS X 10.4 and 10.5 symbol variants to the ppc slice only when the i386 slice is built, and the link of the ppc slice fails without them.
@@ -22,7 +22,7 @@ Other options of the ppc slice, with their defaults, are in the [reference](refe
 
 The ppc slice is built only for a list of libraries that each opt in with `darling_ppc_library` in their `CMakeLists.txt`, and is added to the library's universal file. The libraries include, among others, parts of CoreServices (CarbonCore, LaunchServices, AE, OSServices), ApplicationServices (QD, ATS, HIServices and others), Carbon's lower layers (HIToolbox and others), OpenGL and AGL, ColorSync, ImageIO, QuickTime, CoreAudio and AudioToolbox, and from the `cocotron` submodule AppKit, Cocoa, CoreGraphics, CoreText, QuartzCore, CoreData, CoreAutoLayout and CollectionViewCore, together with CoreFoundation and Foundation. Cocoa and Carbon applications can therefore run, on X11 and on Wayland. For the exact list, search the sources and submodules for `darling_ppc_library`.
 
-The toolchain can also be built from source: `tools/ppc-toolchain` in the Darling sources has a README and the build script.
+The toolchain can also be built from source: `tools/ppc-toolchain` in the Darling sources has a README, the build script and the r12 patch that the script applies.
 
 ## The cores of the backend
 

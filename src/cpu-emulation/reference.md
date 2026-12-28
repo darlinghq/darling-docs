@@ -13,7 +13,7 @@ Names that start with `__mldr_` are internal plumbing between the launcher and `
 | `DARLING_EMU_BACKEND_LIB` | file name | `libdarling-fexcore.so` | The file name of the emulator backend library `mldr` looks for. |
 | `DARLING_EMU_BACKEND_PAGE_SIZE` | bytes | `4096` | The page size the backend's guests need. On hosts with larger pages `darling` relaunches programs in muvm. |
 | `DARLING_PPC` | `ON`/`OFF` | `OFF` | Builds a ppc slice of the libraries that support it. Needs `DARLING_PPC_TOOLCHAIN`. |
-| `DARLING_PPC_TOOLCHAIN` | path | none, required with `DARLING_PPC` | The extracted `powerpc-apple-darwin8` GCC toolchain (the directory with `bin/powerpc-apple-darwin8-gcc`). |
+| `DARLING_PPC_TOOLCHAIN` | path | none, required with `DARLING_PPC` | The extracted `powerpc-apple-darwin8` GCC toolchain (the directory with `bin/powerpc-apple-darwin8-gcc`), built with the r12 patch (see [PowerPC programs](powerpc.md#building)). |
 | `DARLING_PPC_TRIPLE` | string | `powerpc-apple-darwin8` | The tool prefix of the toolchain. |
 | `DARLING_PPC_DEPLOYMENT_TARGET` | Mac OS X version | `10.5` | The minimum system version the ppc slice declares. |
 | `DARLING_PPC_HEADER_VERSION` | Mac OS X version | `10.15` | The system version whose interfaces the ppc slice is compiled against. |
