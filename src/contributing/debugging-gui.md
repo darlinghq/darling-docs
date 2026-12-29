@@ -32,11 +32,12 @@ Coordinates are screen coordinates with the origin at the bottom left of the pri
 
 | Question | Command |
 |----------|---------|
-| Which windows and views exist, and where are they? | `tree [--json]`, `layers` |
-| Which controls are hidden, transparent, empty or covered, and why? | `buttons --hidden` |
+| Which windows and views exist, and where are they? | `tree [--json]`, `layers` (`tree` also prints the value and range of sliders, steppers and progress indicators, row and column counts of tables, tab labels, split panes, stack spacing and the title of an NSBox) |
+| Which controls and boxes are hidden, transparent, empty or covered, and why? | `buttons --hidden` |
 | What would a click at this point reach? | `hit <x> <y>` |
 | Can I try the click from the command line? | `click <x> <y>`, `click <viewid>`, `perform <viewid>`, `sendaction <viewid>` |
-| Where are the hidden buttons, text fields, text and images? | `highlight on` (tints and outlines every kind of view; `highlight off` removes it) |
+| Where are the hidden buttons, text fields, text and images? | `highlight on [kind...]` (tints and outlines views by kind: button, text, label, image, scroll, box, popup, segmented, slider, stepper, progress, table, container; `highlight off` removes it) |
+| How do I pick one view like the element picker of a browser's developer tools? | `highlight at <x> <y>` (the view under a screen point, with its enclosing views outlined faintly), `highlight class <ClassName> [--subclasses]`, `highlight view <viewid>` |
 | Is a blank window blank because nothing is drawn, or because the picture does not reach the screen? | `snap <window> <file.png>` renders the views and asks the compositor for the same window, then compares them |
 | What ran when I pressed the button? | `trace on 2`, `trace follow`, `trace objc <Class>` |
 | Does a window ever get drawn? | `trace counts`, `trace watchdraw <Class>` |
