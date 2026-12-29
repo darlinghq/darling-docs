@@ -62,6 +62,16 @@ SIMCTL=/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/R
 The tests ran `simctl` by this full path. `xcrun simctl`, the usual way on a Mac, stops with exit status 69 until the Xcode
 license has been accepted.
 
+Start the Simulator app once and quit it again:
+
+```bash
+open /Applications/Xcode.app/Contents/Developer/Applications/Simulator.app
+```
+
+This tells Darling about the file types that belong to the Simulator, and it needs doing only once: it also holds after a
+restart of Darling. Without it everything works too, but the first `simctl` command after each start searches the whole
+runtime and takes a minute or two instead of about two seconds.
+
 ## Adding a runtime
 
 ```bash
