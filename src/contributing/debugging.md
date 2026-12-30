@@ -1,5 +1,8 @@
 # Debugging
 
+For problems in graphical applications (blank windows, hidden buttons, freezes), see
+[Debugging GUI applications](debugging-gui.md).
+
 We provide a [build of
 LLDB](https://darling-misc.s3.eu-central-1.amazonaws.com/lldb.tar.bz2) that is known
 to work under Darling. It is built from vanilla sources, i.e. without any
