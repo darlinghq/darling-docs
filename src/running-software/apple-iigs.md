@@ -59,6 +59,15 @@ A copy made with a tool that drops extended attributes loses the type, and the p
   open ~/IIgs/SomeDisk/PROGRAM
   ```
 
+- **By its path**, as any other program. Documents to open can follow:
+
+  ```bash
+  cd ~/IIgs/SomeDisk
+  ./PROGRAM
+  ```
+
+  The file needs execute permission (`chmod +x PROGRAM`). As for classic Mac OS programs, starting one by its path
+  is a Darling extension.
 - **With `LaunchIIgsApp`**, which takes options and prints messages to your terminal:
 
   ```bash
