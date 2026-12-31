@@ -13,6 +13,7 @@
   - [Flatpak and other sandboxes](flatpak-and-sandboxes.md)
   - [Running software](running-software/README.md)
     - [Classic Mac OS software](running-software/classic.md)
+    - [Apple IIgs software](running-software/apple-iigs.md)
   - [What to try](what-to-try.md)
   - [Common issues](common-issues.md)
   - [CPU emulation](cpu-emulation/README.md)
