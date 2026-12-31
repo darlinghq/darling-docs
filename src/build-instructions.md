@@ -37,7 +37,7 @@ libswresample6 libswscale9
 ```bash
 sudo pacman -S --needed xz libglvnd glu ocl-icd vulkan-icd-loader mesa libx11 libxcursor \
 libxext libxi libxrandr libxkbfile libxkbcommon wayland cairo fontconfig freetype2 libpng \
-libjpeg-turbo giflib libtiff dbus libpulse fuse2 llvm21-libs
+libjpeg-turbo giflib libtiff dbus libpulse fuse2 llvm21-libs libatomic
 ```
 
 Missing on Arch Linux:
@@ -66,7 +66,7 @@ sudo apt install xz-utils libegl1 libgl1 libopengl0 libgles1 libgles2 libglu1-me
 ocl-icd-libopencl1 libvulkan1 libgbm1 libx11-6 libxcursor1 libxext6 libxi6 libxrandr2 \
 libxkbfile1 libxkbcommon0 libwayland-client0 libwayland-cursor0 libwayland-egl1 \
 libcairo2 libfontconfig1 libfreetype6 libpng16-16t64 libgif7 libtiff6 libdbus-1-3 \
-libpulse0 libllvm21
+libpulse0 libllvm21 libatomic1
 ```
 
 Missing on Debian testing:
@@ -259,7 +259,7 @@ vulkan-headers vulkan-icd-loader lib32-vulkan-icd-loader \
 python python-yaml libxi wayland wayland-protocols fmt librsvg python-fonttools
 ```
 
-Without `wayland-protocols` the Wayland backend is silently left out of the build. `fmt` is needed when building with PowerPC support (`DARLING_PPC`).
+Without `wayland-protocols` the Wayland backend is silently left out of the build. `fmt` is needed when building with PowerPC support (`DARLING_PPC`), and `libatomic` when building with support for ARM64 applications (`WITH_DYNARMIC`).
 `python-fonttools` is optional: without it the HelveticaNeue font is not built.
 
 **RHEL 10**
