@@ -8,7 +8,7 @@ The messages below come mostly from `mldr`, the loader, and are printed on the s
 A universal file has no slice that the host runs, that an in-process backend of this build runs, or that an external emulator is configured for. Check which architectures the file has (`lipo -info`) against the [table](index.md#which-route-is-used), and the build's `DARLING_EMU_GUESTS`.
 
 **`Unsupported 64-bit Mach-O cputype: 0x...` and `Unsupported 32-bit Mach-O cputype: 0x...`**
-A thin file of an architecture this `mldr` cannot run (for example arm64 on an x86_64 host with no external emulator, or ppc64, `0x1000012`). A thin 32-bit ppc file in a build without PowerPC support is reported by the message below instead.
+A thin file of an architecture this `mldr` cannot run (for example arm64 on an x86_64 host in a build without `WITH_DYNARMIC` and with no external emulator, or ppc64, `0x1000012`). A thin 32-bit ppc file in a build without PowerPC support is reported by the message below instead.
 
 **`mldr: cannot run the PowerPC program <path>: this Darling was built without PowerPC support`**
 The build has no `ppc` in `DARLING_EMU_GUESTS`. See [PowerPC, building](powerpc.md#building).

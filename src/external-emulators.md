@@ -121,6 +121,8 @@ Requirements found when this was tried with FEX:
 
 ### arm64 programs on an x86_64 host
 
+A build with `-DWITH_DYNARMIC=ON` runs these in process, without an external emulator; see [arm64 on x86_64 hosts](cpu-emulation/arm64-on-x86.md). The following is for builds without it.
+
 An arm64 Darling loader is an `mldr` built for aarch64 Linux. With qemu:
 
 ```
