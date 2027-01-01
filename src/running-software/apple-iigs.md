@@ -34,11 +34,10 @@ folder:
 hdiutil attach ~/Downloads/SomeDisk.2mg
 mkdir -p ~/IIgs
 ditto --rsrc --extattr /Volumes/SOME.DISK ~/IIgs/SomeDisk
-chmod -R u+w ~/IIgs/SomeDisk
 ```
 
 `hdiutil` prints where it mounted the volume. Images are attached read-only, and many programs write to their own disk,
-so run the copy. The files of an image have no write permission, and the copy gets it with `chmod`.
+so run the copy. A file that is locked on the disk stays read-only in the copy.
 
 **Keep the whole disk together.** A program finds its files by their place on the disk. The folder you copied the disk to
 stands for that disk, so do not move single files out of it.
@@ -61,7 +60,7 @@ A copy made with a tool that drops extended attributes loses the type, and the p
   open ~/IIgs/SomeDisk/PROGRAM
   ```
 
-- **By its path**, as any other program:
+- **By its path**, as any other program. Documents to open can follow:
 
   ```bash
   cd ~/IIgs/SomeDisk
@@ -82,8 +81,11 @@ A copy made with a tool that drops extended attributes loses the type, and the p
 | `--volume <folder>` | The folder that is the program's disk. Without it, the folder the program is in. Give it when the program is in a subfolder of its disk. |
 | `--disk <folder>` | Another disk of the machine, for software that came on several disks. Can be given more than once. |
 | `--scale <1-4>` | How large the screen is shown. `1` shows the 640 × 400 picture at its own size. |
+| `--print` | Ask the program to print the documents that follow instead of opening them. |
 
-Open your files with the program's own Open command once it runs.
+Documents to open follow the program's path. A program gets them only when it starts: if it runs already, `open` gives it
+no more. Not every program looks at them; if yours doesn't, use its Open command. `--` ends the options, for a path that
+begins with `--`.
 
 ## Using a program
 
@@ -95,6 +97,7 @@ Open your files with the program's own Open command once it runs.
 - **Opening and saving files.** A program that asks for a file shows Darling's own file dialog. The prompt of the
   program isn't shown in it yet. When you choose a file outside of the program's disks, its folder becomes another disk of
   the program, and the program can write there.
+- **Clipboard.** Text that you copy in a program can be pasted in other programs of Darling, and the other way round.
 - **Quitting.** Use the program's own Quit command. When you close the window, Darling asks whether to end the program.
   Unsaved work is lost then.
 
