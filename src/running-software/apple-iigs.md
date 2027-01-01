@@ -95,8 +95,11 @@ begins with `--`.
 - **The screen.** A program has one window of your desktop that is its whole screen, with the program's menu bar along the
   top.
 - **Keyboard.** The Apple (Command) key is the Super key of your keyboard, and Option is Alt.
-- **Joystick.** The arrow keys move the joystick, and Command and Option are its two buttons. While a program reads the
-  joystick, the space bar is the first button as well, because many desktops take Super with an arrow key for themselves.
+- **Joystick.** A game controller or joystick connected to your computer is the joystick of the IIgs: the left stick or the
+  directional pad and two buttons, and on a game pad the right stick and a third button as paddles 2 and 3. The keys work
+  too, with or without one: the arrow keys move the joystick, and Command and Option are its buttons. A controller that is
+  held to a side wins over the arrow keys. While a program reads the joystick, the space bar is the first button as well,
+  because many desktops take Super with an arrow key for themselves.
 - **Opening and saving files.** A program that asks for a file shows Darling's own file dialog. The prompt of the
   program isn't shown in it yet. When you choose a file outside of the program's disks, its folder becomes another disk of
   the program, and the program can write there.
