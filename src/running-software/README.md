@@ -11,6 +11,8 @@ how it works inside is described on the pages linked below.
   for architectures Darling does not emulate itself, [Other architectures with an external emulator](../external-emulators.md).
 - **Classic Mac OS programs**, 68K applications and PowerPC (CFM) applications from before Mac OS X, run on Darling's own
   classic Toolbox. See [Classic Mac OS software](classic.md).
+- **Apple IIgs programs** for GS/OS: some of them run, on Darling's own implementation of the Apple IIgs Toolbox. See
+  [Apple IIgs software](apple-iigs.md).
 
 If another program starts Darling for you (a launcher, a game manager or a script), see
 [Launchers and scripts](../launchers-and-scripts.md).
