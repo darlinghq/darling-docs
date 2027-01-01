@@ -34,20 +34,22 @@ folder:
 hdiutil attach ~/Downloads/SomeDisk.2mg
 mkdir -p ~/IIgs
 ditto --rsrc --extattr /Volumes/SOME.DISK ~/IIgs/SomeDisk
+chmod -R u+w ~/IIgs/SomeDisk
 ```
 
 `hdiutil` prints where it mounted the volume. Images are attached read-only, and many programs write to their own disk,
-so run the copy.
+so run the copy. The files of an image have no write permission, and the copy gets it with `chmod`.
 
 **Keep the whole disk together.** A program finds its files by their place on the disk. The folder you copied the disk to
 stands for that disk, so do not move single files out of it.
 
-A file's type decides what it is. Darling reads the ProDOS file type and auxiliary type from
+A file's type decides what it is. Darling reads the ProDOS file type and auxiliary type from the first of these that has
+them:
 
-- the Finder information of the file (creator `pdos`), which is what `hdiutil` and `ditto` keep;
-- an AppleDouble file `._<name>` next to it;
-- the end of the name, as some Linux tools write it: `PROGRAM,B30000` is a file `PROGRAM` of type `$B3`
-  and auxiliary type `$0000`.
+1. an AppleDouble file `._<name>` next to it, if it has a ProDOS entry;
+2. the end of the name, as some Linux tools write it: `PROGRAM,B30000` is a file `PROGRAM` of type `$B3`
+   and auxiliary type `$0000`;
+3. the Finder information of the file (creator `pdos`), which is what `hdiutil` and `ditto` keep.
 
 A copy made with a tool that drops extended attributes loses the type, and the program is no longer recognised.
 
@@ -59,15 +61,15 @@ A copy made with a tool that drops extended attributes loses the type, and the p
   open ~/IIgs/SomeDisk/PROGRAM
   ```
 
-- **By its path**, as any other program. Documents to open can follow:
+- **By its path**, as any other program:
 
   ```bash
   cd ~/IIgs/SomeDisk
   ./PROGRAM
   ```
 
-  The file needs execute permission (`chmod +x PROGRAM`). As for classic Mac OS programs, starting one by its path
-  is a Darling extension.
+  Some shells ask for execute permission. A copy from a disk image has it; another file may need `chmod +x PROGRAM`. As
+  for classic Mac OS programs, starting one by its path is a Darling extension.
 - **With `LaunchIIgsApp`**, which takes options and prints messages to your terminal:
 
   ```bash
@@ -80,9 +82,8 @@ A copy made with a tool that drops extended attributes loses the type, and the p
 | `--volume <folder>` | The folder that is the program's disk. Without it, the folder the program is in. Give it when the program is in a subfolder of its disk. |
 | `--disk <folder>` | Another disk of the machine, for software that came on several disks. Can be given more than once. |
 | `--scale <1-4>` | How large the screen is shown. `1` shows the 640 × 400 picture at its own size. |
-| `--print` | Print the documents that follow instead of opening them. |
 
-Documents to open follow the program's path.
+Open your files with the program's own Open command once it runs.
 
 ## Using a program
 
@@ -91,6 +92,9 @@ Documents to open follow the program's path.
 - **Keyboard.** The Apple (Command) key is the Super key of your keyboard, and Option is Alt.
 - **Joystick.** The arrow keys move the joystick, and Command and Option are its two buttons. While a program reads the
   joystick, the space bar is the first button as well, because many desktops take Super with an arrow key for themselves.
+- **Opening and saving files.** A program that asks for a file shows Darling's own file dialog. The prompt of the
+  program isn't shown in it yet. When you choose a file outside of the program's disks, its folder becomes another disk of
+  the program, and the program can write there.
 - **Quitting.** Use the program's own Quit command. When you close the window, Darling asks whether to end the program.
   Unsaved work is lost then.
 
