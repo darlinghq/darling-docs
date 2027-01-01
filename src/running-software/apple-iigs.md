@@ -22,7 +22,10 @@ What does not run:
 - system software: GS/OS, the Finder, desk accessories, control panels and drivers;
 - copy-protected disks whose protection looks at the disk itself.
 
-Darling has to be built with i386 support, because the launcher, `LaunchIIgsApp`, is an i386 program.
+Darling has to be built with i386 support, because the launcher, `LaunchIIgsApp`, is an i386 program. On x86_64 hosts that is the
+default, and there is no separate option for IIgs software. If you build Darling yourself, `DARLING_ARCHS` must have `i386`, and
+the `src/external/moira` submodule must be checked out (`git submodule update --init --recursive` does that). Without one of
+them CMake prints `The Apple IIgs support is not built for the guest` and goes on.
 
 ## Getting programs into Darling
 

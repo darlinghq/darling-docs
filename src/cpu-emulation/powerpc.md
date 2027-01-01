@@ -1,11 +1,11 @@
 # PowerPC (32-bit)
 
-Darling can run 32-bit PowerPC Mac OS X programs (the `ppc` slice of applications of the Mac OS X 10.4 and 10.5 era) on x86_64 hosts. The PowerPC code is run by an interpreter taken from the [Dolphin](https://dolphin-emu.org/) emulator (the `src/external/dolphin-ppc` submodule, from `darlinghq/darling-dolphin-ppc`), which `mldr` loads as the library `libdarling-ppc.so`. PowerPC support is still a work in progress, and it is off by default.
+Darling can run 32-bit PowerPC Mac OS X programs (the `ppc` slice of applications of the Mac OS X 10.4 and 10.5 era) on x86_64 and aarch64 hosts. The PowerPC code is run by a JIT compiler or an interpreter, taken from the [Dolphin](https://dolphin-emu.org/) emulator (the `src/external/dolphin-ppc` submodule, from `darlinghq/darling-dolphin-ppc`), which `mldr` loads as the library `libdarling-ppc.so`. PowerPC support is still a work in progress, and it is off by default.
 
 What is supported:
 
-- 32-bit PowerPC (`ppc`, Mach-O cputype `0x12`) on x86_64 hosts. 64-bit PowerPC (`ppc64`) is not supported, and no aarch64 host runs PowerPC in process.
-- The emulated CPU reports itself as a G3: 32-byte cache lines, no AltiVec, one big-endian 32-bit address space. Programs that test for AltiVec at run time take their non-AltiVec path. AltiVec instructions are not implemented.
+- 32-bit PowerPC (`ppc`, Mach-O cputype `0x12`) on x86_64 and aarch64 hosts. 64-bit PowerPC (`ppc64`) is not supported.
+- The emulated CPU has 32-byte cache lines and one big-endian 32-bit address space. On x86_64 hosts it is a G4, which has AltiVec. On aarch64 hosts it is a G3 by default, because the JIT compiles the vector instructions on x86_64 hosts only; programs that test for AltiVec at run time then take their other path. The environment variable `DARLING_PPC_CPU` (`G3` or `G4`) chooses the CPU.
 
 ## Building
 
@@ -14,7 +14,9 @@ PowerPC needs two things in one build, both off by default. The [build instructi
 - `-DDARLING_PPC=ON -DDARLING_PPC_TOOLCHAIN=<directory>` builds a ppc slice of the system libraries. Clang cannot compile for Darwin/PowerPC, so the slice is built from the same sources with a GCC 16.2 `powerpc-apple-darwin8` cross compiler (a vanilla GCC), linked with Darling's own ld64.
 - `"-DDARLING_EMU_GUESTS=i386;ppc"` builds the PowerPC backend into the loader. The `src/external/dolphin-ppc` submodule must be checked out. On x86_64 hosts the list is `i386` optionally followed by `ppc`.
 
-Keep `i386` in `DARLING_ARCHS` (it is there by default on x86_64 hosts): the libc build adds the legacy Mac OS X 10.4 and 10.5 symbol variants to the ppc slice only when the i386 slice is built, and the link of the ppc slice fails without them.
+Keep `i386` in `DARLING_ARCHS` (it is there by default on x86_64 hosts): the libc build adds the legacy Mac OS X 10.4 and 10.5 symbol variants to the ppc slice only when the i386 slice is built, and the link of the ppc slice fails without them. On aarch64 hosts the default `DARLING_ARCHS` is `arm64` alone, so add `i386` there: `"-DDARLING_ARCHS=i386;arm64"`.
+
+On an aarch64 host, name the other guests of the build in `DARLING_EMU_GUESTS` too, for example `"-DDARLING_EMU_GUESTS=x86_64;i386;ppc"`. The toolchain offered for download runs on x86_64 Linux; on another host build it from source, as described below.
 
 With only one of the two options, PowerPC programs do not run. Without `ppc` in `DARLING_EMU_GUESTS`, `mldr` says `cannot run the PowerPC program <path>: this Darling was built without PowerPC support`; without `DARLING_PPC` the program starts but finds no ppc slice of the libraries it needs.
 
@@ -91,7 +93,7 @@ Launch Services passes the order to launchd as the job's `BinaryOrderPreference`
 
 - **Signals.** The program's signal handlers run as on Mac OS X: for `kill`, `raise`, `pthread_kill`, timers (`alarm`, `setitimer`) and `SIGCHLD`, and for the faults of the program itself (`SIGSEGV` or `SIGBUS` for an access of memory that is not there or does not allow it, `SIGILL`, `SIGTRAP` for a trap instruction). The handler gets the `siginfo` and the `ucontext` with the PowerPC registers, can change them (move `srr0` past the faulting instruction, or leave with `siglongjmp`), and runs with the signal masks, `SA_NODEFER`, `SA_RESETHAND`, `SA_RESTART` and the alternate stack (`sigaltstack`, `SA_ONSTACK`) the program asked for, on all three cores. A signal for the program is taken between two instructions of the interpreter or at the next block boundary of the other cores, so it can take effect up to about a thousand instructions late; while the thread is in a call into a host library it waits for the call to return. A fault with no handler, or with its signal blocked, ends the process with the signal. Floating-point exceptions never trap (the program cannot enable them: the PowerPC MSR bits that do are not available to it), so `SIGFPE` only comes from `kill` and `raise`.
 - **Misaligned accesses.** Misaligned floating-point loads and stores and `lmw`/`stmw` are carried out for the program. Other misaligned accesses that Mac OS X would not carry out end the process with `SIGBUS` (`the PowerPC program stopped on a misaligned access`).
-- **Speed.** Floating-point arithmetic and AltiVec are not compiled by the JIT; see above.
+- **Speed.** Floating-point arithmetic is not compiled by the JIT, and AltiVec instructions are compiled on x86_64 hosts only; see above.
 
 ## PEF (CFM) applications
 

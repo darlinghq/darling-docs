@@ -449,12 +449,22 @@ Install the release that `src/external/swift/version.txt` names from [swift.org]
 
 Metal support needs Vulkan and LLVM. By default, CMake builds Darling without it when it can't find them, and only prints `Did not find required libraries (Vulkan and LLVM); building without Metal support`. Use `-DENABLE_METAL=ON` to get an error instead, or `-DENABLE_METAL=OFF` to leave it out.
 
+##### ARM64 Programs on x86_64 Hosts
+
+Darling can run arm64 (Apple silicon) programs on x86_64 hosts. This is off by default:
+
+```bash
+cmake .. -DWITH_DYNARMIC=ON "-DDARLING_ARCHS=i386;x86_64;arm64"
+```
+
+See [arm64 on x86_64 hosts](cpu-emulation/arm64-on-x86.md) for the packages it needs. For all emulators in one build, see [Building with every emulator](cpu-emulation/README.md#building-with-every-emulator).
+
 ##### PowerPC (ppc) Programs
 
-On x86_64 hosts, Darling can also run 32-bit PowerPC Mac OS X programs (the ppc slice of applications from the Mac OS X 10.4 and 10.5 era). This is off by default and needs two configure options together:
+Darling can also run 32-bit PowerPC Mac OS X programs (the ppc slice of applications from the Mac OS X 10.4 and 10.5 era). This is off by default and needs two configure options together:
 
 * `-DDARLING_PPC=ON` builds a ppc slice of the system libraries that support it. Clang cannot compile for Darwin/PowerPC, so this slice is compiled from the same sources with a GCC cross compiler, which you point to with `-DDARLING_PPC_TOOLCHAIN`.
-* `-DDARLING_EMU_GUESTS="i386;ppc"` builds the PowerPC interpreter (from the `src/external/dolphin-ppc` submodule) into the loader. Keep `i386` in the list: on x86_64 hosts the list is `i386`, optionally followed by `ppc`.
+* `-DDARLING_EMU_GUESTS="i386;ppc"` builds the PowerPC emulator (from the `src/external/dolphin-ppc` submodule) into the loader. Keep `i386` in the list. On aarch64 hosts the list is different; see [PowerPC programs](cpu-emulation/powerpc.md#building).
 
 Download the prebuilt GCC 16.2 `powerpc-apple-darwin8` cross toolchain for x86_64 Linux from [here](https://drive.google.com/file/d/1ZdFJiaKQojiN4alG930mXuwp7lJQrL31/view?usp=drivesdk) and extract it. It is a vanilla GCC build with no extra patches. Then configure with:
 
@@ -466,7 +476,7 @@ cmake .. -DDARLING_PPC=ON \
 
 `DARLING_PPC_TOOLCHAIN` is the extracted directory, the one that contains `bin/powerpc-apple-darwin8-gcc`. The linker is Darling's own ld64, which the build makes anyway. Quote the `DARLING_EMU_GUESTS` value because of the semicolon.
 
-If only one of the two options is set, ppc programs do not run: without the interpreter the loader refuses them ("Unsupported 32-bit Mach-O cputype: 0x12"), and without the libraries' ppc slice they find nothing to link against. To switch back, configure with `-DDARLING_PPC=OFF -UDARLING_EMU_GUESTS`.
+If only one of the two options is set, ppc programs do not run: without the emulator the loader refuses them ("Unsupported 32-bit Mach-O cputype: 0x12"), and without the libraries' ppc slice they find nothing to link against. To switch back, configure with `-DDARLING_PPC=OFF -UDARLING_EMU_GUESTS`.
 
 The ppc slice makes the build of the libraries that have one take roughly twice as long. PowerPC support is still a work in progress. See [PowerPC programs](cpu-emulation/powerpc.md) for the libraries that have a ppc slice and for what is missing.
 

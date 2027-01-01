@@ -18,6 +18,7 @@
   - [Common issues](common-issues.md)
   - [CPU emulation](cpu-emulation/README.md)
     - [x86_64 and i386 on aarch64 hosts, i386 on x86_64 hosts](cpu-emulation/x86-on-arm.md)
+    - [arm64 on x86_64 hosts](cpu-emulation/arm64-on-x86.md)
     - [PowerPC (32-bit)](cpu-emulation/powerpc.md)
     - [Classic Mac OS 68k code](cpu-emulation/m68k.md)
     - [Environment variables and build options](cpu-emulation/reference.md)
